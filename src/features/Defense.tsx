@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { defensiveLessons, defensiveMissions } from '../content/defense'
+import { advancedLessons } from '../content/advanced'
 import { practiceLessons } from '../content/practice'
 import { catalog, entryPath } from '../content/catalog'
 
-export function DefenseLesson({lesson,done}:{lesson:typeof defensiveLessons[number] | typeof practiceLessons[number];done:()=>void}) {
+export function DefenseLesson({lesson,done}:{lesson:typeof defensiveLessons[number] | typeof practiceLessons[number] | typeof advancedLessons[number];done:()=>void}) {
  const [result,setResult]=useState('')
  const [,,,,,,related]=lesson
  const entry=catalog.find(item=>item.id===related)!

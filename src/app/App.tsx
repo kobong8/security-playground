@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { catalog, entryPath, type Entry } from '../content/catalog'
+import { advancedLessons } from '../content/advanced'
 import { practiceLessons, tools, cases } from '../content/practice'
 import { ToolScreen, CaseScreen } from '../features/Practice'
 import { defensiveLessons, defensiveMissions } from '../content/defense'
@@ -115,7 +116,7 @@ export function App() {
     text.toLowerCase().includes(query.trim().toLowerCase()))) : []
   const tool = tools.find(item => item[0] === entry?.id)
   const incidentCase = cases.find(item => item[0] === entry?.id)
-  const defenseLesson = [...defensiveLessons, ...practiceLessons].find(item => (item[0] === 'I01' ? 'I02' : item[0]) === entry?.id)
+  const defenseLesson = [...defensiveLessons, ...practiceLessons, ...advancedLessons].find(item => (item[0] === 'I01' ? 'I02' : item[0]) === entry?.id)
   const defenseMission = defensiveMissions.find(item => item[0] === entry?.id)
   const lesson = foundations.find(item => item[0] === entry?.id)
   const lab = miniLabs.find(item => item[0] === entry?.id)
