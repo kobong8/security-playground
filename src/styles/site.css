@@ -140,3 +140,23 @@ button,.button,.brand span{background:var(--action)}
 .error{color:var(--error)}
 progress,progress::-webkit-progress-bar{background:var(--active)}
 progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress-bar{background:var(--graph)}
+
+.chapter-figure{container-type:inline-size;margin:20px 0 24px;padding:clamp(12px,3vw,22px);border:1px solid var(--border);border-radius:14px;background:color-mix(in srgb,var(--primary) 7%,transparent)}
+.chapter-figure figcaption{margin-bottom:14px;font-weight:700;color:var(--primary)}
+.chapter-figure h3{font-size:1rem;margin:6px 0}
+.chapter-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.chapter-flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;list-style:none;margin:0 0 14px;padding:0}
+.chapter-flow li{position:relative;display:grid;place-items:center;padding:9px 7px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:.875rem;background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.chapter-arrow{position:absolute;left:-8px;width:7px;border-top:2px solid var(--primary)}
+.chapter-figure .chapter-split .chapter-flow{grid-auto-flow:row}
+.chapter-split .chapter-arrow{top:-8px;left:50%;width:0;height:7px;border-top:0;border-left:2px solid var(--primary)}
+.aes-state caption{text-align:left;font-weight:650;margin-bottom:4px}
+.aes-state td{text-align:center;font-family:ui-monospace,monospace;background:color-mix(in srgb,var(--primary) 8%,transparent)}
+@container(max-width:560px){
+  .chapter-flow{grid-auto-flow:row}
+  .chapter-arrow{top:-8px;left:50%;width:0;height:7px;border-top:0;border-left:2px solid var(--primary)}
+  .chapter-figure th,.chapter-figure td{padding:6px 4px}
+}
+.activity-guide summary{cursor:pointer;font-weight:700;color:var(--primary)}
+.activity-guide h2{font-size:1.05rem}
+.activity-guide p:last-child{margin-bottom:0}

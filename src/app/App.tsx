@@ -1,3 +1,4 @@
+import { ActivityGuide } from '../features/ActivityGuide'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { catalog, categoryOf, entryPath, type Entry } from '../content/catalog'
@@ -189,6 +190,7 @@ export function App() {
             onClick={()=>{void saveBookmark(entry.id)}}>{progress.bookmarks.includes(entry.id) ? '북마크 해제' : '북마크 추가'}</button>
             {bookmarkSave?.id===entry.id && <small role="status">{{saving:'북마크 저장 중…',saved:'북마크를 저장했습니다.',removed:'북마크를 삭제했습니다.',temporary:'이 탭에만 북마크를 적용했습니다.'}[bookmarkSave.state]}</small>}
           </div>
+          <ActivityGuide id={entry.id} />
           {defenseMission ? <DefenseMission item={defenseMission} entry={entry} done={onComplete}/> : entry.template==='login' ? <Mission entry={entry} onComplete={onComplete}/> : entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
         </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>

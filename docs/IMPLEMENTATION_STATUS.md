@@ -91,3 +91,17 @@ Windows 실환경, 화면 낭독기를 포함한 수동 접근성 시험, 실제
 - 콘텐츠 70개 검증, 린트, 타입 검사, 단위 테스트 17개, 빌드를 통과했다. Chromium E2E 8개, 다크 모드 모바일 360px, 키보드로 타임라인 선택, 라이트·다크 화면 자동 접근성 검사를 확인했다.
 
 동일 빌드에서 Firefox와 Linux WebKit도 각각 E2E 8개를 통과했다. 로컬 실행에는 앞서 기록한 브라우저 환경 설정을 동일하게 사용했다.
+
+### 암호학 교재형 개편
+
+- C03~C05를 구조, 손계산 예제, 실험, 실무 판단을 순서대로 읽는 단원으로 확장했다. C06에는 ECB와 CBC 흐름 비교도를 추가했다.
+- 본문에서 등록된 도표를 참조하면 HTML 흐름도와 표를 표시한다. DES와 3DES 흐름, AES 라운드 및 ShiftRows 전후 배열을 포함한다.
+- 콘텐츠 70개 검증, 린트, 타입 검사, 단위 테스트 17개, 빌드, Chromium E2E 9개를 통과했다. Chromium은 `CHROMIUM_PATH=/usr/bin/chromium npm run test:e2e`로 실행했다. 새 테스트는 360px 화면에서 DES와 AES 도표, ShiftRows 값, 페이지 폭을 확인한다.
+- `npm run dev` 후 `/security-playground/#/academy/c04`와 `/security-playground/#/academy/c05`에서 읽을 수 있다. 다른 분야의 본문은 후속 개편 범위다.
+
+### 전체 콘텐츠 교재형 개편
+
+- 공개 Academy 36개에 개념 설명, 가상 예제, HTML 도표, 확인 과제를 제공한다. 비암호학 주제에는 네트워크 흐름, 웹 요청과 권한 판정, 클라우드 책임, 개인정보 생명주기, 포렌식과 공급망 조사 등이 포함된다.
+- Playground 10개, Cyber Mission 10개, Toolkit 8개 및 가상 사고 사례에 관찰 절차와 예제를 펼쳐 볼 수 있는 안내를 추가했다. 공식 자료를 다루는 사고 사례 5개는 기존 사건 기록에 조사 도식과 가상 적용 예제를 추가했다.
+- 콘텐츠 70개 검증, 린트, 타입 검사, 단위 테스트 17개, 빌드, Chromium E2E 10개가 통과했다. 별도 브라우저 점검으로 공개 상세 페이지 70개의 본문 도표 또는 활동 안내와 360px 화면의 페이지 폭을 확인했다.
+- `npm run dev` 실행 후 Academy의 `/security-playground/#/academy/n02`, `/security-playground/#/academy/w06` 또는 미션의 `/security-playground/#/missions/m02`에서 확인할 수 있다.

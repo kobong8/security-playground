@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Markdown from 'react-markdown'
 import { Link } from 'react-router-dom'
+import { ChapterFlow, ChapterTable, chapterFigures } from './ChapterFigures'
 import { catalog, entryPath, type Entry } from '../content/catalog'
 
 export function DocumentScreen({ item, done }: { item: Entry; done: () => void }) {
@@ -15,7 +16,22 @@ export function DocumentScreen({ item, done }: { item: Entry; done: () => void }
         return lesson && <li key={id}><Link to={entryPath(lesson)}>{lesson.title}</Link></li>
       })}</ul></>}
     </section>}
-    <section className="panel prose"><Markdown skipHtml disallowedElements={['img']} urlTransform={url => url.startsWith('https://') ? url : ''}>{item.body}</Markdown>
+    <section className="panel prose">
+      {item.body?.split(/^(\[\[(?:figure|flow|table):[^\n]+\]\])[ \t]*$/m).map((part, index) => {
+        if (index % 2 === 0) return <Markdown key={index} skipHtml disallowedElements={['img']} urlTransform={url => url.startsWith('https://') ? url : ''}>{part}</Markdown>
+        const directive = part.slice(2, -2)
+        if (directive.startsWith('figure:')) {
+          const name = directive.slice('figure:'.length)
+          return Object.hasOwn(chapterFigures, name) ? <div key={index}>{chapterFigures[name]}</div> : null
+        }
+        const separator = directive.indexOf(':')
+        const [caption, ...lines] = directive.slice(separator + 1).split('|').map(value => value.trim())
+        if (directive.startsWith('table:')) {
+          const [headers, ...rows] = lines.map(line => line.split('~').map(value => value.trim()))
+          return <ChapterTable key={index} caption={caption} headers={headers} rows={rows} />
+        }
+        return <ChapterFlow key={index} caption={caption} steps={lines} />
+      })}
       {linkedLab && <p><Link className="button" to={entryPath(linkedLab)}>{item.id==='C06'?'블록 모드 실험 열기':`${linkedLab.title} 열기`}</Link></p>}
       {item.updatedAt && <small>문서 업데이트 {item.updatedAt}</small>}
     </section>

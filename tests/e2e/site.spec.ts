@@ -212,3 +212,38 @@ test('global glossary, persistent dark theme and live mission visualization', as
   await page.emulateMedia({colorScheme:'light'})
   expect(await page.locator('html').evaluate(node=>getComputedStyle(node).colorScheme)).toBe('light')
 })
+
+test('cipher chapters render diagrams and labeled AES states on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('./#/academy/c04')
+  await expect(page.getByText('그림 1. DES의 전체 흐름과 한 라운드 내부')).toBeVisible()
+  await expect(page.getByText('K₂로 DES 복호화', { exact: true })).toBeVisible()
+
+  await page.goto('./#/academy/c05')
+  const shifted = page.getByRole('table', { name: 'ShiftRows 적용 후' })
+  await expect(shifted.getByRole('row').nth(1).getByRole('cell')).toHaveText(['05', '09', '0d', '01'])
+  await expect(page.getByText('그림 2. AES-128에서 키를 결합하는 시점과 최종 라운드')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('textbook diagrams, comparison tables and activity instructions render on narrow screens', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.goto('./#/academy/n02')
+  await expect(page.getByText(/^그림 1\. 192.0.2.37/)).toBeVisible()
+  await expect(page.getByRole('table', { name: '표 1. 조건과 결과 비교' }).getByText('.33–.62')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+
+  await page.goto('./#/incidents/i05')
+  await expect(page.getByText('설치·관리 시스템 대조', { exact: true })).toBeVisible()
+
+  for (const [route, step] of [
+    ['playground/l08', '평소 처리량 확인'],
+    ['missions/m02', '이벤트 시간을 정렬'],
+    ['toolkit/t04', 'IPv4 주소와 접두사 입력'],
+  ]) {
+    await page.goto(`./#/${route}`)
+    const guide = page.locator('details.activity-guide')
+    await guide.locator('summary').click()
+    await expect(guide.getByText(step, { exact: true })).toBeVisible()
+  }
+})
