@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { base64, blockModel, checkCbcVector, compareGcm, mission, questions } from '../engines/learning'
+import { textEncoding } from '../engines/toolkit'
 import { catalog, entryPath, type Entry } from '../content/catalog'
 
 export function Sources({ item }: { item: Entry }) {
@@ -144,21 +145,24 @@ export function Incident() {
 export function Toolkit() {
   const [input, setInput] = useState('')
   const [output, setOutput] = useState('')
-  const [mode, setMode] = useState<'encode' | 'decode'>('encode')
+  const modes = ['encode','decode','url-encode','url-decode','hex-encode','hex-decode'] as const
+  const [mode, setMode] = useState<typeof modes[number]>('encode')
   const [message, setMessage] = useState('')
   const [error, setError] = useState(false)
   function update(text: string) { setInput(text); setOutput(''); setMessage(''); setError(false) }
   return <section className="panel">
-    <h2>UTF-8 ↔ Base64</h2><p>인코딩은 암호화가 아닙니다. 입력은 이 화면의 메모리에서 처리합니다. 브라우저 확장이나 같은 출처의 스크립트에 노출될 수 있으므로 민감한 원문은 입력하지 마세요.</p>
-    <label>변환 방향<select value={mode} onChange={event => { setMode(event.target.value === 'decode' ? 'decode' : 'encode'); update(input) }}>
+    <h2>UTF-8 ↔ Base64·URL·HEX</h2><p>인코딩은 암호화가 아닙니다. 입력은 이 화면의 메모리에서 처리합니다. 브라우저 확장이나 같은 출처의 스크립트에 노출될 수 있으므로 민감한 원문은 입력하지 마세요.</p>
+    <label>변환 방향<select value={mode} onChange={event => { setMode(modes.find(item=>item===event.target.value) ?? 'encode'); update(input) }}>
       <option value="encode">텍스트 → Base64</option><option value="decode">Base64 → 텍스트</option>
+      <option value="url-encode">텍스트 → URL 구성요소</option><option value="url-decode">URL 구성요소 → 텍스트</option>
+      <option value="hex-encode">텍스트 → HEX</option><option value="hex-decode">HEX → 텍스트</option>
     </select></label>
     <div className="split"><div><label htmlFor="tool-input">입력</label><textarea id="tool-input" maxLength={349528} value={input} onChange={event => update(event.target.value)} /></div>
       <div><label htmlFor="tool-output">결과</label><textarea id="tool-output" value={output} readOnly /></div></div>
     <div className="actions">
-      <button onClick={() => { try { setOutput(base64(input, mode)); setMessage('변환 완료'); setError(false) }
+      <button onClick={() => { try { setOutput(mode==='encode'||mode==='decode'?base64(input,mode):textEncoding(input,mode)); setMessage('변환 완료'); setError(false) }
         catch (reason) { setOutput(''); setMessage(reason instanceof Error ? reason.message : '변환 실패'); setError(true) } }}>변환</button>
-      <button className="secondary" onClick={() => update(mode === 'encode' ? '안녕하세요' : '7JWI64WV7ZWY7IS47JqU')}>예제 입력</button>
+      <button className="secondary" onClick={() => update(mode==='decode'?'7JWI64WV7ZWY7IS47JqU':mode==='url-decode'?'hello%20world':mode==='hex-decode'?'68656c6c6f':'안녕하세요')}>예제 입력</button>
       <button className="secondary" disabled={!output} onClick={async () => {
         try { await navigator.clipboard.writeText(output); setMessage('결과를 복사했습니다.'); setError(false) }
         catch { setMessage('클립보드 접근에 실패했습니다. 결과를 직접 선택해 복사하세요.'); setError(true) }
