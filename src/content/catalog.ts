@@ -1,0 +1,33 @@
+import { z } from 'zod'
+
+const source = z.object({ title: z.string().min(1), url: z.url().refine(url => url.startsWith('https://')), version: z.string(), accessed: z.iso.date() })
+const entry = z.object({
+  id: z.string().regex(/^[A-Z][0-9]{2}$/),
+  section: z.enum(['academy', 'playground', 'missions', 'incidents', 'toolkit']),
+  title: z.string().min(1), summary: z.string().min(1), tags: z.array(z.string()).min(1),
+  sources: z.array(source).min(1), related: z.array(z.string()), status: z.enum(['published', 'draft']),
+})
+const checked = '2026-12-09'
+const nist = { title: 'NIST SP 800-38A · §6.1–6.2, Appendix C', url: 'https://csrc.nist.gov/pubs/sp/800/38/a/final', version: '2001', accessed: checked }
+const incident = { title: 'NIST SP 800-61 Rev. 3 · Incident Response Recommendations', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final', version: 'Rev. 3', accessed: checked }
+export const rawCatalog = [
+  { id: 'C06', section: 'academy', title: 'ECB와 CBC', summary: '같은 평문 블록이 왜 다른 암호문을 만들 수 있는지 비교해요.', tags: ['암호학', '입문', '블록 암호'], sources: [nist], related: ['L03', 'M02'], status: 'published' },
+  { id: 'L03', section: 'playground', title: '블록 암호 운영 모드', summary: '블록을 바꾸고 ECB와 CBC의 연결 구조를 직접 비교해요.', tags: ['암호학', '교육 모형'], sources: [nist], related: ['C06'], status: 'published' },
+  { id: 'M02', section: 'missions', title: '수상한 로그인', summary: '가상 인증 로그를 읽고 증거 보존과 계정 보호 순서를 결정해요.', tags: ['사고 대응', 'Blue Team'], sources: [incident], related: ['I01'], status: 'published' },
+  { id: 'I01', section: 'incidents', title: '관리자 계정 이상 징후', summary: '관찰 사실, 조사 중인 가설, 대응 조치를 구분하는 가상 사례예요.', tags: ['가상 사례', '인증 로그'], sources: [incident], related: ['M02'], status: 'published' },
+  { id: 'T01', section: 'toolkit', title: 'Base64 변환기', summary: 'UTF-8 텍스트를 Base64로 인코딩하거나 다시 텍스트로 복원해요.', tags: ['데이터 변환', 'UTF-8'], sources: [{ title: 'RFC 4648 · §4 Base 64 Encoding', url: 'https://www.rfc-editor.org/rfc/rfc4648.html#section-4', version: '2006', accessed: checked }], related: ['C06'], status: 'published' },
+]
+export type Entry = z.infer<typeof entry>
+export function validateCatalog(input: unknown) {
+  const entries = z.array(entry).parse(input)
+  const ids = new Set(entries.map(item => item.id))
+  if (ids.size !== entries.length) throw new Error('중복 콘텐츠 ID')
+  const publicIds = new Set(entries.filter(item => item.status === 'published').map(item => item.id))
+  for (const item of entries) {
+    const available = item.status === 'published' ? publicIds : ids
+    if (item.related.some(id => !available.has(id))) throw new Error(`${item.id}: 잘못된 콘텐츠 참조`)
+  }
+  return entries
+}
+export const catalog = validateCatalog(rawCatalog).filter(item => item.status === 'published')
+export const entryPath = (item: Entry) => `/${item.section}/${item.id.toLowerCase()}`
