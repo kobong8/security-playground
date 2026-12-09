@@ -19,7 +19,7 @@ describe('Phase 1', () => {
     for (const input of ['', '??', 'YR==', '/w==']) expect(() => base64(input, 'decode')).toThrow()
   })
   it('validates references and excludes drafts from public references', () => {
-    expect(validateCatalog(rawCatalog)).toHaveLength(5)
+    expect(validateCatalog(rawCatalog)).toHaveLength(rawCatalog.length)
     expect(() => validateCatalog([...rawCatalog, rawCatalog[0]])).toThrow()
     expect(() => validateCatalog(rawCatalog.map(item => item.id === 'L03' ? { ...item, status: 'draft' } : item))).toThrow()
   })

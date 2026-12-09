@@ -64,7 +64,7 @@ test('lesson, lab, mission and XP persistence', async ({ page }) => {
   }
   await page.reload()
   await expect(page.getByRole('heading', { name: '내 진도' })).toBeVisible()
-  await expect(page.getByText('3/3', { exact: true })).toHaveCount(2)
+  await expect(page.getByText(/^3\/\d+$/)).toHaveCount(2)
   await expect(page.getByRole('link', { name: '150 XP' })).toBeVisible()
 })
 

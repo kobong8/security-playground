@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { catalog, entryPath, type Entry } from '../content/catalog'
+import { foundations, miniLabs } from '../content/foundations'
+import { FoundationLab, FoundationLesson } from '../features/Foundations'
 import { Academy, Detail, Incident, Lab, Mission, Toolkit } from '../features/screens'
 import { complete, emptyProgress, progressSchema, readProgress, writeProgress, xp, type Progress } from '../storage/progress'
 
@@ -14,7 +16,7 @@ const menu = [
   ['/progress', 'My Progress', '내 진도', '◔'],
 ] as const
 const countable = catalog.filter(item => ['academy', 'playground', 'missions'].includes(item.section))
-const pathways = catalog.filter(item => ['academy', 'playground', 'missions'].includes(item.section))
+const pathways = ['C06', 'L03', 'M02'].map(id => catalog.find(item => item.id === id)!)
 
 function Card({ item, progress }: { item: Entry; progress: Progress }) {
   const nav = menu.find(([, , , icon], index) => menu[index][0] === '/' + item.section && icon)
@@ -107,6 +109,8 @@ export function App() {
   const section = menu.find(([url]) => url === (entry ? '/' + entry.section : path))
   const matches = query.trim() ? catalog.filter(item => [item.title, item.summary, ...item.tags].some(text =>
     text.toLowerCase().includes(query.trim().toLowerCase()))) : []
+  const lesson = foundations.find(item => item[0] === entry?.id)
+  const lab = miniLabs.find(item => item[0] === entry?.id)
   const onComplete = () => { if (entry) save(complete(progress, entry.id)) }
   return <div className="layout" onKeyDown={event => {
     if (event.key === 'Escape') { setQuery(''); if (drawer) { setDrawer(false); toggle.current?.focus() } }
@@ -128,7 +132,7 @@ export function App() {
       {memoryOnly && <p role="status" className="notice">진도 저장소에 접근할 수 없어 이 탭의 메모리에 기록합니다. 기존 기록은 유지됩니다.</p>}
       {!loaded ? <p role="status">진도를 확인하는 중입니다.</p> : path === '/' ? <Overview progress={progress}/> : path === '/progress' ? <ProgressScreen progress={progress} save={save}/> :
         entry ? <article key={entry.id}><Detail item={entry} completed={progress.completed.includes(entry.id)}>
-          {entry.section === 'academy' ? <Academy onComplete={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
+          {lesson ? <FoundationLesson item={lesson} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'academy' ? <Academy onComplete={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'missions' ? <Mission onComplete={onComplete}/> : entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
         </Detail></article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
           <div className="cards">{catalog.filter(item => '/' + item.section === path).map(item => <Card key={item.id} item={item} progress={progress}/>)}</div></> :

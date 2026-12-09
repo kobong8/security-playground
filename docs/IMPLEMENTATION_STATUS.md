@@ -40,3 +40,7 @@ Phase 2 이후 콘텐츠, 실제 사고 자료, GitHub Pages 배포 검증, Fire
 스크린샷은 E2E 실행 후 `test-results/` 아래 `overview-1440.png`, `overview-768.png`, `overview-360.png`에 생성된다. Node.js 24.22.3과 npm 11.19.1에서 검증했다. 의존성 설치 시 npm이 esbuild 설치 스크립트 설정 경고를 출력했으며 설치와 빌드는 완료됐다.
 
 작업 트리 변경은 기존 README 수정과 신규 22개 파일로 구성된다. 구현은 `src/`, 검증은 `tests/`와 `scripts/`, 실행 및 정적 빌드 설정은 프로젝트 루트에 있다. 템플릿 검토 후 Phase 2 범위를 진행한다.
+
+## Phase 2 · 암호학과 네트워크
+
+C01–C10, N01–N06 학습 화면과 L01–L08 실험 경로를 연결했다. C06/L03은 기존 대표 실험을 유지한다. 나머지는 한 개의 핵심 확인 질문과 간결한 상태 실험을 제공한다. L02는 Feistel 라운드, L04는 SHA-256, L06은 DNS TTL, L08은 작업 큐 동작을 다룬다. SPN 비교, HMAC 실행, ARP 매핑과 정책 우선순위의 상세 시각화는 남아 있다. lint, typecheck, 레지스트리 27개 검증, 빌드, 단위 7개, Chromium E2E 3개 통과.
