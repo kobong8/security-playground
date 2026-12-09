@@ -12,7 +12,8 @@ test('seven menus, detail reload, keyboard and responsive screenshots', async ({
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
   await page.getByRole('searchbox').fill('CBC')
-  await page.getByRole('link', { name: 'ECB와 CBC', exact: true }).click()
+  const result = page.getByRole('region', {name:'콘텐츠 검색 결과'}).getByRole('link', { name: 'ECB와 CBC', exact: true })
+  await result.click()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'ECB와 CBC', exact: true })).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/security-playground/')
@@ -137,6 +138,7 @@ test('markdown lesson search, Academy filters and bookmark persistence',async({p
  await expect(page.getByRole('heading',{name:/성공 사례만으로 부족/})).toBeVisible()
  await expect(page.getByRole('link',{name:'인증과 인가, 최소 권한'})).toBeVisible()
  await page.getByRole('button',{name:'북마크 추가'}).click()
+ await expect(page.getByText('북마크를 저장했습니다.',{exact:true})).toBeVisible()
  await page.reload()
  await expect(page.getByRole('button',{name:'북마크 해제'})).toBeVisible()
  await page.getByRole('navigation').getByRole('link',{name:/My Progress/}).click()

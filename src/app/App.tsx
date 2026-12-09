@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { catalog, categoryOf, entryPath, type Entry } from '../content/catalog'
 import { tools } from '../content/practice'
@@ -111,18 +111,36 @@ export function App() {
   const toggle = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLInputElement>(null)
+  const searchRegion = useRef<HTMLDivElement>(null)
+  const [bookmarkSave, setBookmarkSave] = useState<{id:string; state:'saving'|'saved'|'removed'|'temporary'} | null>(null)
   const main = useRef<HTMLElement>(null)
   useEffect(() => {
     readProgress().then(setProgress).catch(() => setMemoryOnly(true)).finally(() => setLoaded(true))
   }, [])
-  useEffect(() => {
-    main.current?.focus()
+  useLayoutEffect(() => {
+    if (!searchRegion.current?.contains(document.activeElement)) main.current?.focus()
     window.scrollTo(0, 0)
   }, [location.key])
+  useEffect(() => {
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !searchRegion.current?.contains(event.target)) setQuery('')
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [])
   function navigate() { setDrawer(false); setQuery('') }
-  function save(value: Progress) {
+  function save(value: Progress): Promise<boolean> {
     setProgress(value)
-    if (!memoryOnly) writeQueue.current = writeQueue.current.then(() => writeProgress(value)).catch(() => setMemoryOnly(true))
+    if (memoryOnly) return Promise.resolve(false)
+    const write = writeQueue.current.then(() => writeProgress(value))
+    writeQueue.current = write.catch(() => setMemoryOnly(true))
+    return write.then(() => true, () => false)
+  }
+  async function saveBookmark(id: string) {
+    const value = toggleBookmark(progress, id)
+    setBookmarkSave({id, state:'saving'})
+    const stored = await save(value)
+    setBookmarkSave({id, state: stored ? (value.bookmarks.includes(id) ? 'saved' : 'removed') : 'temporary'})
   }
   const path = location.pathname.replace(/\/$/, '') || '/'
   const entry = catalog.find(item => entryPath(item) === path)
@@ -144,7 +162,7 @@ export function App() {
     <a className="skip" href="#content" onClick={event => { event.preventDefault(); main.current?.focus() }}>본문으로 이동</a>
     <header className="top"><button ref={toggle} className="hamburger secondary" aria-label="메뉴" aria-expanded={drawer} aria-controls="navigation" onClick={() => setDrawer(!drawer)}>☰</button>
       <Link to="/" className="brand" onClick={navigate}><span aria-hidden="true">⬡</span><strong>Security <b>Playground</b></strong></Link>
-      <div className="search" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setQuery('')}}>
+      <div className="search" ref={searchRegion} onBlur={event=>{if(event.relatedTarget && !event.currentTarget.contains(event.relatedTarget))setQuery('')}}>
         <label htmlFor="search" className="sr-only">콘텐츠와 용어 검색</label><input id="search" ref={search} type="search" aria-keyshortcuts="Control+K Meta+K" maxLength={100} placeholder="콘텐츠·보안 용어 검색" value={query} onChange={event => setQuery(event.target.value)}/>
         {query.trim() && <div className="results" aria-label="검색 결과">
           {terms.length>0 && <section aria-label="용어 검색 결과"><h2>보안 용어</h2>
@@ -167,7 +185,10 @@ export function App() {
       {!loaded ? <p role="status">진도를 확인하는 중입니다.</p> : path === '/' ? <Overview progress={progress}/> : path === '/glossary' ? <Glossary/> : path === '/progress' ? <ProgressScreen progress={progress} save={save}/> :
         entry ? <article key={entry.id}><Detail item={entry} completed={progress.completed.includes(entry.id)}>
           <div className="actions detail-actions"><button className="secondary" aria-pressed={progress.bookmarks.includes(entry.id)}
-            onClick={()=>save(toggleBookmark(progress,entry.id))}>{progress.bookmarks.includes(entry.id) ? '북마크 해제' : '북마크 추가'}</button></div>
+            disabled={bookmarkSave?.state==='saving'}
+            onClick={()=>{void saveBookmark(entry.id)}}>{progress.bookmarks.includes(entry.id) ? '북마크 해제' : '북마크 추가'}</button>
+            {bookmarkSave?.id===entry.id && <small role="status">{{saving:'북마크 저장 중…',saved:'북마크를 저장했습니다.',removed:'북마크를 삭제했습니다.',temporary:'이 탭에만 북마크를 적용했습니다.'}[bookmarkSave.state]}</small>}
+          </div>
           {defenseMission ? <DefenseMission item={defenseMission} entry={entry} done={onComplete}/> : entry.template==='login' ? <Mission entry={entry} onComplete={onComplete}/> : entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
         </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
