@@ -1,3 +1,4 @@
+import { defenseEntries } from './defense'
 import { z } from 'zod'
 import { foundationEntries } from './foundations'
 
@@ -13,6 +14,7 @@ const nist = { title: 'NIST SP 800-38A · §6.1–6.2, Appendix C', url: 'https:
 const incident = { title: 'NIST SP 800-61 Rev. 3 · Incident Response Recommendations', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final', version: 'Rev. 3', accessed: checked }
 export const rawCatalog = [
   ...foundationEntries,
+  ...defenseEntries,
   { id: 'C06', section: 'academy', title: 'ECB와 CBC', summary: '같은 평문 블록이 왜 다른 암호문을 만들 수 있는지 비교해요.', tags: ['암호학', '입문', '블록 암호'], sources: [nist], related: ['L03', 'M02'], status: 'published' },
   { id: 'L03', section: 'playground', title: '블록 암호 운영 모드', summary: '블록을 바꾸고 ECB와 CBC의 연결 구조를 직접 비교해요.', tags: ['암호학', '교육 모형'], sources: [nist], related: ['C06'], status: 'published' },
   { id: 'M02', section: 'missions', title: '수상한 로그인', summary: '가상 인증 로그를 읽고 증거 보존과 계정 보호 순서를 결정해요.', tags: ['사고 대응', 'Blue Team'], sources: [incident], related: ['I01'], status: 'published' },

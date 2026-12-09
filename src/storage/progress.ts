@@ -1,3 +1,4 @@
+import { missionPoints } from '../content/defense'
 import { openDB } from 'idb'
 import { z } from 'zod'
 import { catalog } from '../content/catalog'
@@ -12,7 +13,7 @@ export const emptyProgress: Progress = { schemaVersion: 1, completed: [] }
 export function complete(progress: Progress, id: string) {
   return progress.completed.includes(id) ? progress : progressSchema.parse({ ...progress, completed: [...progress.completed, id] })
 }
-export const xp = (progress: Progress) => progress.completed.includes('M02') ? 150 : 0
+export const xp = (progress: Progress) => progress.completed.reduce((total,id)=>total+(id==='M02'?150:missionPoints[id]??0),0)
 
 let database: ReturnType<typeof openDB> | undefined
 function db() {

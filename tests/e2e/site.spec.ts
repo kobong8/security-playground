@@ -104,3 +104,20 @@ test('Base64 tool errors, round trip, copy and no input persistence', async ({ p
       }
     }) }))).toEqual({ local: 0, session: 0, records: 0 })
 })
+
+test('defensive approval model and new mission require positive regression verification', async ({page})=>{
+  await page.goto('./#/playground/l10')
+  await page.getByLabel('요청자').selectOption('other')
+  await page.getByRole('button',{name:'정책 판정'}).click()
+  await expect(page.getByText('거부: 객체 소유권이 일치하지 않습니다.')).toBeVisible()
+  await page.goto('./#/missions/m03')
+  await page.getByRole('button',{name:/대상 객체 소유권/}).click()
+  await page.getByRole('button',{name:/화면이 열리는 것만/}).click()
+  await expect(page.getByRole('link',{name:'0 XP'})).toBeVisible()
+  await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
+  await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
+  await page.getByRole('button',{name:'다시 풀기'}).click()
+  await page.getByRole('button',{name:/대상 객체 소유권/}).click()
+  await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
+  await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
+})
