@@ -1,0 +1,30 @@
+{
+  "id": "M02",
+  "section": "missions",
+  "title": "수상한 로그인",
+  "summary": "가상 인증 로그를 읽고 증거 보존과 계정 보호 순서를 결정해요.",
+  "tags": [
+    "사고 대응",
+    "Blue Team"
+  ],
+  "sources": [
+    {
+      "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "version": "Rev. 3",
+      "accessed": "2026-12-09"
+    }
+  ],
+  "related": [
+    "I01"
+  ],
+  "status": "published",
+  "updatedAt": "2026-12-09",
+  "template": "login",
+  "points": 150,
+  "body": "Kobong Corporation의 합성 인증 로그를 조사하고 정상 업무 복구를 검증하세요.",
+  "objectives": [
+    "관찰한 사실과 계정 탈취 가설을 구분합니다.",
+    "추가 증거를 고르고 보호 조치와 복구 검증 기준을 결정합니다."
+  ]
+}

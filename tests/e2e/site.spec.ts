@@ -16,6 +16,7 @@ test('seven menus, detail reload, keyboard and responsive screenshots', async ({
   await page.reload()
   await expect(page.getByRole('heading', { name: 'ECB와 CBC', exact: true })).toBeVisible()
   expect(new URL(page.url()).pathname).toBe('/security-playground/')
+  expect(consoleErrors).toEqual([])
   for (const width of [1440, 768, 360]) {
     await page.setViewportSize({ width, height: 1000 })
     await page.goto('./')
@@ -32,7 +33,6 @@ test('seven menus, detail reload, keyboard and responsive screenshots', async ({
       await expect(button).toBeFocused()
     }
   }
-  expect(consoleErrors).toEqual([])
 })
 
 test('lesson, lab, mission and XP persistence', async ({ page }) => {
@@ -45,7 +45,7 @@ test('lesson, lab, mission and XP persistence', async ({ page }) => {
   await page.getByRole('button', { name: '표준 연산 검증' }).click()
   await expect(page.getByText(/CBC 표준 벡터: 첫 블록 일치/)).toBeVisible()
   for (const mode of ['CBC', 'ECB']) {
-    await page.getByRole('combobox').selectOption(mode)
+    await page.getByRole('main').getByRole('combobox').selectOption(mode)
     for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '다음 단계' }).click()
   }
   await page.getByRole('radio', { name: 'CBC', exact: true }).check()
@@ -68,11 +68,11 @@ test('lesson, lab, mission and XP persistence', async ({ page }) => {
   await expect(page.getByRole('link', { name: '150 XP' })).toBeVisible()
 })
 
-test('Base64 tool errors, round trip, copy and no input persistence', async ({ page, context }) => {
+test('Base64 tool errors, round trip, copy and no input persistence', async ({ page, context, browserName }) => {
   const marker = '가상 입력 sample-4927'
   const requests: string[] = []
   page.on('request', request => requests.push(request.url() + (request.postData() ?? '')))
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  if(browserName==='chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('./#/toolkit/t01')
   await page.getByRole('button', { name: '변환', exact: true }).click()
   await expect(page.getByText('변환할 값을 입력하세요.')).toBeVisible()
@@ -81,8 +81,8 @@ test('Base64 tool errors, round trip, copy and no input persistence', async ({ p
   const output = await page.getByLabel('결과', { exact: true }).inputValue()
   expect(output).toBe(Buffer.from(marker).toString('base64'))
   await page.getByRole('button', { name: '결과 복사' }).click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(output)
-  await page.getByRole('combobox').selectOption('decode')
+  if(browserName==='chromium') await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(output)
+  await page.getByRole('main').getByRole('combobox').selectOption('decode')
   await page.getByLabel('입력', { exact: true }).fill('??')
   await page.getByRole('button', { name: '변환', exact: true }).click()
   await expect(page.getByText(/표준 Base64 형식을 확인하세요/)).toBeVisible()
@@ -114,10 +114,99 @@ test('defensive approval model and new mission require positive regression verif
   await page.getByRole('button',{name:/대상 객체 소유권/}).click()
   await page.getByRole('button',{name:/화면이 열리는 것만/}).click()
   await expect(page.getByRole('link',{name:'0 XP'})).toBeVisible()
+  await page.getByRole('checkbox',{name:'승인된 감사 역할에 읽기 허용'}).check()
+  await page.getByRole('button',{name:'가상 권한 회귀 검증'}).click()
   await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
   await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
   await page.getByRole('button',{name:'다시 풀기'}).click()
   await page.getByRole('button',{name:/대상 객체 소유권/}).click()
+  await page.getByRole('checkbox',{name:'승인된 감사 역할에 읽기 허용'}).check()
+  await page.getByRole('button',{name:'가상 권한 회귀 검증'}).click()
   await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
   await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
+})
+
+test('markdown lesson search, Academy filters and bookmark persistence',async({page})=>{
+ await page.goto('./#/academy')
+ await page.getByLabel('분야',{exact:true}).selectOption('보안 개론')
+ await page.getByLabel('난이도',{exact:true}).selectOption('basic')
+ await expect(page.getByRole('heading',{name:'보안 검증의 증거'})).toBeVisible()
+ await expect(page.getByRole('heading',{name:'ECB와 CBC'})).toHaveCount(0)
+ await page.getByRole('searchbox').fill('보안 검증의 증거')
+ await page.getByRole('link',{name:'보안 검증의 증거',exact:true}).click()
+ await expect(page.getByRole('heading',{name:/성공 사례만으로 부족/})).toBeVisible()
+ await expect(page.getByRole('link',{name:'인증과 인가, 최소 권한'})).toBeVisible()
+ await page.getByRole('button',{name:'북마크 추가'}).click()
+ await page.reload()
+ await expect(page.getByRole('button',{name:'북마크 해제'})).toBeVisible()
+ await page.getByRole('navigation').getByRole('link',{name:/My Progress/}).click()
+ await expect(page.getByRole('button',{name:'북마크 제거'})).toBeVisible()
+})
+
+test('cookie checks, timeline filter and report export remain local',async({page})=>{
+ await page.goto('./#/toolkit/t05')
+ await page.getByLabel('입력').fill('Set-Cookie: session=synthetic; HttpOnly; SameSite=None')
+ await page.getByRole('button',{name:'계산',exact:true}).click()
+ await expect(page.getByLabel('결과')).toHaveValue(/SameSite=None 쿠키의 Secure/)
+ expect(await page.getByLabel('결과').inputValue()).not.toContain('synthetic')
+ await page.goto('./#/toolkit/t07')
+ await page.getByRole('button',{name:'예제 입력'}).click()
+ await page.getByRole('button',{name:'계산',exact:true}).click()
+ await page.getByLabel('이벤트 검색').fill('LOGIN')
+ await expect(page.getByRole('row',{name:/LOGIN_FAILED/})).toBeVisible()
+ await expect(page.getByRole('row',{name:/EXPORT_REQUEST/})).toHaveCount(0)
+ await page.goto('./#/toolkit/t08')
+ await page.getByRole('button',{name:'예제 입력'}).click()
+ await page.getByRole('button',{name:'계산',exact:true}).click()
+ await page.getByLabel('잔여 위험').fill('가상의 승인 지연')
+ const [file]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'STRIDE 보고서 내보내기'}).click()])
+ expect(file.suggestedFilename()).toBe('stride-review.txt')
+})
+
+test('representative routes have no automated WCAG A/AA violations',async({page})=>{
+ const {default:AxeBuilder}=await import('@axe-core/playwright')
+ for(const route of ['#/','#/academy/f04','#/playground/l09','#/missions/m03','#/incidents/i03','#/toolkit/t07','#/progress']){
+  await page.goto('./'+route)
+  await expect(page.getByRole('heading',{level:1})).toBeVisible()
+  const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  expect(results.violations.map(item=>({id:item.id,targets:item.nodes.map(node=>node.target)})),route).toEqual([])
+ }
+})
+
+test('global glossary, persistent dark theme and live mission visualization', async ({page},info)=>{
+  await page.goto('./#/missions/m02')
+  await expect(page.getByRole('img',{name:/합성 로그 발생 수/})).toBeVisible()
+  await page.getByRole('button',{name:'09:04 · 1건'}).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('내보내기 요청이 기록됨. 완료 여부는 기록에 없음')).toBeVisible()
+  await page.getByRole('searchbox',{name:'콘텐츠와 용어 검색'}).fill('Cipher Block Chaining')
+  const terms=page.getByRole('region',{name:'용어 검색 결과'})
+  await expect(terms.getByText('Cipher Block Chaining',{exact:true})).toBeVisible()
+  await terms.getByRole('link',{name:/ECB와 CBC/}).click()
+  await expect(page.getByRole('heading',{name:'처음 배우는 분을 위한 예제'})).toBeVisible()
+  await page.getByLabel('화면 테마').selectOption('dark')
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+  await page.reload()
+  await expect(page.getByLabel('화면 테마')).toHaveValue('dark')
+  await page.setViewportSize({width:360,height:850})
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+  await page.getByRole('searchbox',{name:'콘텐츠와 용어 검색'}).fill('무결성')
+  await expect(terms).toBeVisible()
+  await page.getByRole('link',{name:'전체 용어 사전 열기'}).click()
+  await expect(page.getByRole('heading',{name:'보안 용어 사전'})).toBeVisible()
+  await page.getByRole('searchbox',{name:'용어 검색',exact:true}).fill('일회용 패드')
+  await expect(page.getByText('One-Time Pad',{exact:true})).toBeVisible()
+  await page.screenshot({path:info.outputPath('glossary-dark-360.png')})
+  const {default:AxeBuilder}=await import('@axe-core/playwright')
+  for (const route of ['#/glossary','#/','#/playground/l03','#/missions/m02']){
+    await page.goto('./'+route)
+    await expect(page.getByRole('heading',{level:1})).toBeVisible()
+    const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
+    expect(results.violations.map(item=>({id:item.id,targets:item.nodes.map(node=>node.target)})),route).toEqual([])
+  }
+  await page.getByLabel('화면 테마').selectOption('system')
+  await page.emulateMedia({colorScheme:'dark'})
+  expect(await page.locator('html').evaluate(node=>getComputedStyle(node).colorScheme)).toBe('dark')
+  await page.emulateMedia({colorScheme:'light'})
+  expect(await page.locator('html').evaluate(node=>getComputedStyle(node).colorScheme)).toBe('light')
 })

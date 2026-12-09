@@ -29,11 +29,6 @@ export function base64(input: string, mode: 'encode' | 'decode') {
   catch { throw new Error('복원한 바이트는 올바른 UTF-8 텍스트가 아닙니다.') }
 }
 
-export const questions = [
-  { prompt: 'ECB에서 동일한 키와 동일한 두 평문 블록을 사용하면?', options: ['암호문 블록이 같다', '암호문 블록이 반드시 다르다'], answer: 0, explanation: 'ECB는 블록을 독립적으로 처리하므로 같은 입력과 키는 같은 출력을 냅니다.' },
-  { prompt: 'CBC에서 첫 블록을 암호화하기 전에 무엇과 XOR 하나요?', options: ['다음 평문 블록', '초기화 벡터(IV)'], answer: 1, explanation: '첫 블록에는 IV, 그 후에는 직전 암호문 블록이 연결됩니다.' },
-  { prompt: 'CBC만으로 메시지 무결성을 확인할 수 있나요?', options: ['아니요. 별도의 인증이 필요합니다.', '예. IV가 인증 역할을 합니다.'], answer: 0, explanation: 'IV는 첫 입력을 다양하게 하지만 무결성을 검증하지는 않습니다.' },
-]
 export const mission = [
   { prompt: '로그에 근거한 초기 가설은 무엇인가요?', options: ['계정 탈취 가능성이 있어 조사한다', '관리자 계정 탈취가 확정됐다', '실패 로그는 무시한다'], answer: 0, explanation: '실패 후 성공과 내보내기 요청은 조사 근거지만 정상 관리자 활동일 가능성도 있습니다.' },
   { prompt: '어떤 추가 증거를 먼저 확인할까요?', options: ['로그를 지운 뒤 재현한다', '세션·기기·MFA·내보내기 결과를 대조한다', '실패 횟수만 확인한다'], answer: 1, explanation: '여러 증거를 대조해야 계정 사용 주체와 실제 영향을 구분할 수 있습니다.' },

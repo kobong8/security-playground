@@ -50,3 +50,14 @@ npm run test:e2e
 ## GitHub Pages 게시 절차
 
 사용자가 게시를 승인하면 GitHub의 **Settings → Pages → Build and deployment**에서 **GitHub Actions**를 선택하고, **Actions → Publish Pages manually → Run workflow**에서 `main`을 실행합니다. 워크플로는 검사와 Chromium 테스트를 통과한 `dist/`를 게시합니다. 완료 후 `/security-playground/#/academy/c06`을 직접 열고 새로고침해 자산과 상세 경로를 확인합니다.
+
+## 학습 콘텐츠 추가
+
+- `content/academy/`와 `content/incidents/`에 YAML front matter가 포함된 Markdown을 추가합니다. 예시는 `content/academy/f04.md`와 `content/incidents/i03.md`입니다.
+- `content/missions/`에 JSON 미션을 추가합니다. 문서형 미션은 학습 목표, 합성 브리핑, 3개 이상의 구조화된 검증 질문, XP를 정의합니다. 정책 시뮬레이터는 코드에 등록된 미션 ID에 연결합니다.
+- `npm run validate:content`는 중복 ID, 출처, 공개·초안 상태, 내부 참조와 답안 범위를 검사합니다. 유효한 공개 문서는 개발 서버 시작과 빌드 시 목록·검색에 반영됩니다. Markdown의 원시 HTML과 이미지 로드는 제한됩니다.
+- Chromium E2E에 더해 `PLAYWRIGHT_BROWSER=firefox` 또는 `PLAYWRIGHT_BROWSER=webkit`으로 같은 시나리오를 실행할 수 있습니다. 먼저 해당 브라우저와 운영체제 의존성을 Playwright로 준비합니다.
+
+## 용어 검색과 화면 테마
+
+어느 화면에서든 상단 검색창에서 약자(`CBC`), 영문 이름(`Cipher Block Chaining`), 한국어 이름이나 뜻을 검색할 수 있습니다. 키보드에서 Ctrl+K 또는 ⌘K를 눌러 검색창을 열 수 있고, 전체 사전은 `#/glossary`에 있습니다. 상단 테마 메뉴에서 **시스템**, **라이트**, **다크** 중 하나를 고르면 다음 방문에도 적용됩니다.

@@ -53,14 +53,33 @@ export async function runTool(id:string, input:string, hash='SHA-256') {
   }
   case 'T04': return cidr(input)
   case 'T05': {
-   const keys=new Set(input.split(/\r?\n/).map(line=>line.split(':',1)[0].trim().toLowerCase()))
-   return ['Content-Security-Policy','X-Content-Type-Options','Strict-Transport-Security','Referrer-Policy','Permissions-Policy'].map(name=>`${name}: ${keys.has(name.toLowerCase())?'값·적용 범위 검토':'헤더 없음 · 적용 필요성 검토'}`).join('\n')
+   const lines=input.split(/\r?\n/).filter(line=>line.trim())
+   const headers=lines.flatMap(line=>{
+    const match=/^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(.*)$/.exec(line)
+    return match ? [[match[1].toLowerCase(),match[2]] as const] : []
+   })
+   if(!headers.length) throw new Error('이름: 값 형식의 응답 헤더를 입력하세요.')
+   const keys=new Set(headers.map(([key])=>key))
+   const checks=['Content-Security-Policy','X-Content-Type-Options','Strict-Transport-Security','Referrer-Policy','Permissions-Policy']
+     .map(name=>`${name}: ${keys.has(name.toLowerCase())?'값·적용 범위 검토':'헤더 없음 · 적용 필요성 검토'}`)
+   const cookies=headers.filter(([name])=>name==='set-cookie')
+   cookies.forEach(([,value],index)=>{
+    const attributes=new Map(value.split(';').slice(1).map(part=>{
+      const boundary=part.indexOf('=')
+      return boundary<0?[part.trim().toLowerCase(),'']:[part.slice(0,boundary).trim().toLowerCase(),part.slice(boundary+1).trim().toLowerCase()]
+    }))
+    const sameSite=attributes.get('samesite')
+    const site=['strict','lax','none'].includes(sameSite??'') ? sameSite : '미설정 또는 확인 필요'
+    checks.push(`쿠키 ${index+1}: Secure ${attributes.has('secure')?'있음':'검토'}, HttpOnly ${attributes.has('httponly')?'있음':'검토'}, SameSite ${site}`)
+    if(sameSite==='none'&&!attributes.has('secure')) checks.push('SameSite=None 쿠키의 Secure 속성을 확인하세요.')
+    if(attributes.has('domain')) checks.push('Domain 범위가 필요한 호스트에 한정되는지 확인하세요.')
+   })
+   if(lines.some(line=>!/^HTTP\/\d(?:\.\d)? \d{3}(?: |$)/.test(line)) && headers.length<lines.filter(line=>!line.startsWith('HTTP/')).length) checks.push('형식이 맞지 않는 줄은 판정에서 제외했습니다.')
+   return checks.join('\n')
   }
   case 'T06': return cvss31(input).toFixed(1)
   case 'T07': {
-   const lines=input.trim().split(/\r?\n/)
-   if(lines.length>2000||lines.some(line=>!/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\dZ .+/.test(line)||!Number.isFinite(Date.parse(line.slice(0,20)))))throw new Error('각 줄은 YYYY-MM-DDTHH:mm:ssZ 이벤트 형식이어야 합니다. 최대 2,000줄입니다.')
-   return lines.sort((a,b)=>a.slice(0,20).localeCompare(b.slice(0,20))).join('\n')
+   return parseTimeline(input).map(row=>`${row.time} ${row.event}`).join('\n')
   }
   case 'T08': return `${input}\n\n`+['스푸핑: 주체를 어떻게 확인하나요?','변조: 변경 권한과 무결성을 어떻게 검증하나요?','부인: 감사 기록은 어떻게 보존하나요?','정보 공개: 가장 좁은 데이터 공개 범위는?','서비스 거부: 정상 요청의 처리 예산은?','권한 상승: 역할마다 필요한 최소 권한은?'].join('\n')
   default: throw new Error('지원하지 않는 도구입니다.')
@@ -77,4 +96,17 @@ export function textEncoding(input:string, mode:'url-encode'|'url-decode'|'hex-e
   if(!/^(?:[0-9a-fA-F]{2})+$/.test(input))throw new Error()
   return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(Uint8Array.from(input.match(/../g)!,pair=>parseInt(pair,16)))
  } catch { throw new Error('인코딩 형식이나 UTF-8 입력을 확인하세요.') }
+}
+
+export function parseTimeline(input: string) {
+  const lines=input.trim().split(/\r?\n/)
+  if(lines.length>2000) throw new Error('최대 2,000줄까지 사용할 수 있습니다.')
+  return lines.map((line,index)=>{
+    const match=/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z) (.+)$/.exec(line)
+    const date=match ? new Date(match[1]) : null
+    if(!match || !date || !Number.isFinite(date.getTime()) || date.toISOString()!==match[1].replace('Z','.000Z')) {
+      throw new Error(`${index+1}행의 UTC 시간 또는 이벤트 형식을 확인하세요.`)
+    }
+    return { time:match[1], event:match[2] }
+  }).sort((a,b)=>a.time.localeCompare(b.time))
 }

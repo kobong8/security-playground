@@ -12,19 +12,24 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "validate:content": "tsx scripts/validate-content.ts",
+    "validate:content": "tsx scripts/build-content.ts",
     "test": "vitest run tests/unit",
     "build": "npm run validate:content && vite build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "predev": "npm run validate:content",
+    "pretest": "npm run validate:content",
+    "pretypecheck": "npm run validate:content"
   },
   "dependencies": {
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
@@ -37,6 +42,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

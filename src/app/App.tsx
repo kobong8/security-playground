@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { catalog, entryPath, type Entry } from '../content/catalog'
-import { advancedLessons } from '../content/advanced'
-import { practiceLessons, tools, cases } from '../content/practice'
-import { ToolScreen, CaseScreen } from '../features/Practice'
-import { defensiveLessons, defensiveMissions } from '../content/defense'
-import { DefenseLab, DefenseLesson, DefenseMission } from '../features/Defense'
-import { foundations, miniLabs } from '../content/foundations'
-import { FoundationLab, FoundationLesson } from '../features/Foundations'
-import { Academy, Detail, Incident, Lab, Mission, Toolkit } from '../features/screens'
-import { complete, emptyProgress, progressSchema, readProgress, writeProgress, xp, type Progress } from '../storage/progress'
+import { catalog, categoryOf, entryPath, type Entry } from '../content/catalog'
+import { tools } from '../content/practice'
+import { Glossary, TermCard, ThemePicker } from '../features/Glossary'
+import { searchTerms } from '../content/glossary'
+import { ToolScreen } from '../features/Practice'
+import { defensiveMissions } from '../content/defense'
+import { DefenseLab, DefenseMission } from '../features/Defense'
+import { miniLabs } from '../content/foundations'
+import { FoundationLab } from '../features/Foundations'
+import { Detail, Incident, Lab, Mission, Toolkit } from '../features/screens'
+import { complete, emptyProgress, mergeProgress, toggleBookmark, progressSchema, readProgress, writeProgress, xp, type Progress } from '../storage/progress'
+
+const DocumentScreen = lazy(() => import('../features/DocumentScreen').then(module => ({ default: module.DocumentScreen })))
 
 const menu = [
   ['/', 'Overview', '둘러보기', '◈'],
@@ -21,13 +24,17 @@ const menu = [
   ['/progress', 'My Progress', '내 진도', '◔'],
 ] as const
 const countable = catalog.filter(item => ['academy', 'playground', 'missions'].includes(item.section))
+const progressCategories = [...new Set(countable.map(categoryOf))].map(label=>({
+  label, entries: countable.filter(item=>categoryOf(item)===label),
+}))
+const levelName = { intro: '입문', basic: '기초', advanced: '심화' }
 const pathways = ['C06', 'L03', 'M02'].map(id => catalog.find(item => item.id === id)!)
 
 function Card({ item, progress }: { item: Entry; progress: Progress }) {
-  const nav = menu.find(([, , , icon], index) => menu[index][0] === '/' + item.section && icon)
+  const nav = menu.find(([path]) => path === '/' + item.section)
   return <Link className={`card ${item.section}`} to={entryPath(item)}>
     <div className="card-top"><span className="tile" aria-hidden="true">{nav?.[3]}</span><small>{item.id}{progress.completed.includes(item.id) ? ' · 완료' : ''}</small></div>
-    <div><small>{nav?.[1]}</small><h3>{item.title}</h3><p>{item.summary}</p></div>
+    <div><small>{item.section === 'academy' ? `${categoryOf(item)} · ${levelName[item.level]}` : nav?.[1]}</small><h3>{item.title}</h3><p>{item.summary}</p></div>
     <span className="card-link">열기 <span aria-hidden="true">↗</span></span>
   </Link>
 }
@@ -68,8 +75,15 @@ function ProgressScreen({ progress, save }: { progress: Progress; save: (value: 
   return <><header className="detail-heading"><span className="eyebrow">My Progress</span><h1>내 진도</h1><p>이 브라우저에 기록된 학습, 실험, 미션 완료 상태입니다.</p></header>
     <div className="stats"><section className="panel"><h2>완료한 활동</h2><strong>{progress.completed.length}/{countable.length}</strong></section>
       <section className="panel"><h2>획득 XP</h2><strong>{xp(progress)}</strong></section></div>
+    <section className="panel"><h2>분야별 진도</h2><ul className="records">{progressCategories.map(({label,entries})=><li key={label}>
+      <span>{label}</span><span>{entries.filter(item=>progress.completed.includes(item.id)).length}/{entries.length}</span>
+    </li>)}</ul></section>
     <section className="panel"><h2>활동별 기록</h2><ul className="records">{countable.map(item => <li key={item.id}><Link to={entryPath(item)}>{item.title}</Link><span>{progress.completed.includes(item.id) ? '완료' : '진행 전'}</span></li>)}</ul></section>
-    <section className="panel"><h2>진도 데이터 관리</h2><p>내보내기에는 완료 기록만 포함됩니다.</p>
+    <section className="panel"><h2>북마크</h2>{progress.bookmarks.length ? <ul className="records">
+      {catalog.filter(item => progress.bookmarks.includes(item.id)).map(item => <li key={item.id}>
+        <Link to={entryPath(item)}>{item.title}</Link><button className="secondary" onClick={()=>save(toggleBookmark(progress,item.id))}>북마크 제거</button>
+      </li>)}</ul> : <p>상세 화면에서 콘텐츠를 북마크할 수 있습니다.</p>}</section>
+    <section className="panel"><h2>진도 데이터 관리</h2><p>내보내기에는 완료 기록과 북마크가 포함됩니다.</p>
       <div className="actions"><button onClick={download}>내보내기</button><label className="file-label">진도 파일 가져오기<input type="file" accept=".json,application/json" onChange={async event => {
         const file = event.target.files?.[0]; event.target.value = ''; setCandidate(undefined)
         if (!file) return
@@ -80,7 +94,7 @@ function ProgressScreen({ progress, save }: { progress: Progress; save: (value: 
       }}/></label><button className="secondary" onClick={() => setClear(true)}>전체 삭제</button></div>
       {candidate && <div className="confirm"><p>완료 기록 {candidate.completed.length}개 · {xp(candidate)} XP</p><div className="actions">
         <button onClick={() => { save(candidate); setCandidate(undefined); setNotice('기록을 교체했습니다.') }}>기록 교체</button>
-        <button onClick={() => { save(candidate.completed.reduce(complete, progress)); setCandidate(undefined); setNotice('기록을 병합했습니다.') }}>기록 병합</button>
+        <button onClick={() => { save(mergeProgress(progress, candidate)); setCandidate(undefined); setNotice('기록을 병합했습니다.') }}>기록 병합</button>
         <button className="secondary" onClick={() => setCandidate(undefined)}>취소</button></div></div>}
       {clear && <div className="confirm"><p>이 브라우저의 진도를 모두 지울까요?</p><button onClick={() => { save(emptyProgress); setClear(false); setNotice('진도를 지웠습니다.') }}>삭제 확인</button> <button className="secondary" onClick={() => setClear(false)}>취소</button></div>}
       <p role="status">{notice}</p>
@@ -96,6 +110,7 @@ export function App() {
   const [drawer, setDrawer] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
   const main = useRef<HTMLElement>(null)
   useEffect(() => {
     readProgress().then(setProgress).catch(() => setMemoryOnly(true)).finally(() => setLoaded(true))
@@ -114,39 +129,88 @@ export function App() {
   const section = menu.find(([url]) => url === (entry ? '/' + entry.section : path))
   const matches = query.trim() ? catalog.filter(item => [item.title, item.summary, ...item.tags].some(text =>
     text.toLowerCase().includes(query.trim().toLowerCase()))) : []
+  const terms = searchTerms(query)
   const tool = tools.find(item => item[0] === entry?.id)
-  const incidentCase = cases.find(item => item[0] === entry?.id)
-  const defenseLesson = [...defensiveLessons, ...practiceLessons, ...advancedLessons].find(item => (item[0] === 'I01' ? 'I02' : item[0]) === entry?.id)
   const defenseMission = defensiveMissions.find(item => item[0] === entry?.id)
-  const lesson = foundations.find(item => item[0] === entry?.id)
   const lab = miniLabs.find(item => item[0] === entry?.id)
   const onComplete = () => { if (entry) save(complete(progress, entry.id)) }
   return <div className="layout" onKeyDown={event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
+      event.preventDefault()
+      search.current?.focus()
+    }
     if (event.key === 'Escape') { setQuery(''); if (drawer) { setDrawer(false); toggle.current?.focus() } }
   }}>
     <a className="skip" href="#content" onClick={event => { event.preventDefault(); main.current?.focus() }}>본문으로 이동</a>
     <header className="top"><button ref={toggle} className="hamburger secondary" aria-label="메뉴" aria-expanded={drawer} aria-controls="navigation" onClick={() => setDrawer(!drawer)}>☰</button>
       <Link to="/" className="brand" onClick={navigate}><span aria-hidden="true">⬡</span><strong>Security <b>Playground</b></strong></Link>
-      <div className="search"><label htmlFor="search" className="sr-only">콘텐츠 검색</label><input id="search" type="search" maxLength={100} placeholder="학습, 실험, 미션 검색" value={query} onChange={event => setQuery(event.target.value)}/>
-        {query.trim() && <div className="results" aria-label="검색 결과">{matches.length ?
-          matches.map(item => <Link key={item.id} to={entryPath(item)} onClick={navigate}>{item.title}</Link>) : <p>검색 결과가 없습니다.</p>}</div>}</div>
+      <div className="search" onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setQuery('')}}>
+        <label htmlFor="search" className="sr-only">콘텐츠와 용어 검색</label><input id="search" ref={search} type="search" aria-keyshortcuts="Control+K Meta+K" maxLength={100} placeholder="콘텐츠·보안 용어 검색" value={query} onChange={event => setQuery(event.target.value)}/>
+        {query.trim() && <div className="results" aria-label="검색 결과">
+          {terms.length>0 && <section aria-label="용어 검색 결과"><h2>보안 용어</h2>
+            {terms.slice(0,3).map(term=><TermCard key={term.full} term={term} onNavigate={navigate}/>)}</section>}
+          {matches.length>0 && <section aria-label="콘텐츠 검색 결과"><h2>학습과 실습</h2>
+            {matches.slice(0,8).map(item => <Link key={item.id} to={entryPath(item)} onClick={navigate}>{item.title}</Link>)}</section>}
+          {!terms.length&&!matches.length&&<p role="status">검색 결과가 없습니다.</p>}
+          <Link to="/glossary" onClick={navigate}>전체 용어 사전 열기</Link>
+        </div>}</div>
+      <ThemePicker/>
       <Link to="/progress" className="xp" onClick={navigate}>{xp(progress)} XP</Link>
     </header>
     {drawer && <button className="backdrop" onClick={() => { setDrawer(false); toggle.current?.focus() }} aria-label="메뉴 닫기"/>}
     <aside id="navigation" className={drawer ? 'nav open' : 'nav'}><nav aria-label="주 메뉴">{menu.map(([url, name, label, icon]) => <NavLink key={url} to={url} end={url === '/'} onClick={navigate}>
       <span className="nav-icon" aria-hidden="true">{icon}</span><span>{name}<small>{label}</small></span>
-    </NavLink>)}</nav><div className="nav-footer"><span>◔</span><div>학습 진행률 <strong>{progress.completed.length}/{countable.length}</strong><progress value={progress.completed.length} max={countable.length}/></div></div></aside>
+    </NavLink>)}</nav><div className="nav-footer"><span>◔</span><div>학습 진행률 <strong>{progress.completed.length}/{countable.length}</strong><progress aria-label="학습 진행률" value={progress.completed.length} max={countable.length}/></div></div></aside>
     <main id="content" tabIndex={-1} ref={main}>
-      {path !== '/' && <div className="breadcrumb"><Link to="/">홈</Link> <span aria-hidden="true">/</span> {entry && section ? <><Link to={section[0]}>{section[1]}</Link> <span aria-hidden="true">/</span> {entry.title}</> : section?.[1] ?? '페이지 없음'}</div>}
+      {path !== '/' && <div className="breadcrumb"><Link to="/">홈</Link> <span aria-hidden="true">/</span> {entry && section ? <><Link to={section[0]}>{section[1]}</Link> <span aria-hidden="true">/</span> {entry.title}</> : path==='/glossary'?'보안 용어 사전':section?.[1] ?? '페이지 없음'}</div>}
       {memoryOnly && <p role="status" className="notice">진도 저장소에 접근할 수 없어 이 탭의 메모리에 기록합니다. 기존 기록은 유지됩니다.</p>}
-      {!loaded ? <p role="status">진도를 확인하는 중입니다.</p> : path === '/' ? <Overview progress={progress}/> : path === '/progress' ? <ProgressScreen progress={progress} save={save}/> :
+      {!loaded ? <p role="status">진도를 확인하는 중입니다.</p> : path === '/' ? <Overview progress={progress}/> : path === '/glossary' ? <Glossary/> : path === '/progress' ? <ProgressScreen progress={progress} save={save}/> :
         entry ? <article key={entry.id}><Detail item={entry} completed={progress.completed.includes(entry.id)}>
-          {tool ? <ToolScreen item={tool}/> : incidentCase ? <CaseScreen item={incidentCase}/> : defenseLesson ? <DefenseLesson lesson={defenseLesson} done={onComplete}/> : defenseMission ? <DefenseMission item={defenseMission} done={onComplete}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : lesson ? <FoundationLesson item={lesson} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'academy' ? <Academy onComplete={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
-            entry.section === 'missions' ? <Mission onComplete={onComplete}/> : entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
-        </Detail></article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
-          <div className="cards">{catalog.filter(item => '/' + item.section === path).map(item => <Card key={item.id} item={item} progress={progress}/>)}</div></> :
+          <div className="actions detail-actions"><button className="secondary" aria-pressed={progress.bookmarks.includes(entry.id)}
+            onClick={()=>save(toggleBookmark(progress,entry.id))}>{progress.bookmarks.includes(entry.id) ? '북마크 해제' : '북마크 추가'}</button></div>
+          {defenseMission ? <DefenseMission item={defenseMission} entry={entry} done={onComplete}/> : entry.template==='login' ? <Mission entry={entry} onComplete={onComplete}/> : entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
+            entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
+        </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
+          <CatalogList key={path} path={path} progress={progress}/></> :
         <section className="panel"><h1>페이지를 찾을 수 없습니다</h1><Link to="/">둘러보기로 돌아가기</Link></section>}
-      <footer>Security Playground <span>·</span> 한국어 정보보안 학습</footer>
+      <footer>Security Playground <span>·</span> <Link to="/glossary">보안 용어 사전</Link></footer>
     </main>
   </div>
+}
+
+function CatalogList({path,progress}:{path:string;progress:Progress}) {
+  const [category,setCategory] = useState('')
+  const [level,setLevel] = useState('')
+  const [tag,setTag] = useState('')
+  const entries = catalog.filter(item => '/' + item.section === path)
+  const visible = entries.filter(item => (!category || categoryOf(item)===category)
+    && (!level || item.level===level) && (!tag || item.tags.includes(tag)))
+  const fields = [
+    {label:'분야',value:category,update:setCategory,options:[...new Set(entries.map(categoryOf))].map(value=>[value,value])},
+    {label:'난이도',value:level,update:setLevel,options:Object.entries(levelName)},
+    {label:'태그',value:tag,update:setTag,options:[...new Set(entries.flatMap(item=>item.tags))].map(value=>[value,value])},
+  ]
+  return <>
+    {path==='/academy' && <div className="panel fields">
+      {fields.map(field=><div key={field.label}><label htmlFor={`filter-${field.label}`}>{field.label}</label>
+        <select id={`filter-${field.label}`} value={field.value} onChange={event=>field.update(event.target.value)}>
+          <option value="">전체</option>{field.options.map(([value,label])=><option key={value} value={value}>{label}</option>)}
+        </select></div>)}
+      <small role="status">{visible.length}개 단원</small>
+    </div>}
+    {visible.length ? <div className="cards">{visible.map(item=><Card key={item.id} item={item} progress={progress}/>)}</div>
+      : <p role="status">선택한 조건에 맞는 단원이 없습니다.</p>}
+  </>
+}
+
+function LessonNavigation({entry}:{entry:Entry}) {
+  const lessons = catalog.filter(item=>item.section==='academy' && categoryOf(item)===categoryOf(entry))
+    .sort((first,second)=>first.id.localeCompare(second.id))
+  const index=lessons.findIndex(item=>item.id===entry.id)
+  const previous=lessons[index-1], next=lessons[index+1]
+  if(!previous&&!next) return null
+  return <nav aria-label="이전 및 다음 단원" className="actions">
+    {previous&&<Link className="button secondary" to={entryPath(previous)}>이전 · {previous.title}</Link>}
+    {next&&<Link className="button secondary" to={entryPath(next)}>다음 · {next.title}</Link>}
+  </nav>
 }

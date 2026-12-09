@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { cidr, cvss31, runTool, textEncoding } from '../../src/engines/toolkit'
+import { cidr, cvss31, parseTimeline, runTool, textEncoding } from '../../src/engines/toolkit'
 it('handles point-to-point, single-host and invalid IPv4 ranges',()=>{
  expect(cidr('192.0.2.1/31')).toContain('192.0.2.0 – 192.0.2.1')
  expect(cidr('192.0.2.1/32')).toContain('192.0.2.1 – 192.0.2.1')
@@ -21,4 +21,11 @@ it('round trips percent encoding and hex without interpreting HTML',()=>{
  expect(textEncoding(textEncoding(value,'url-encode'),'url-decode')).toBe(value)
  expect(textEncoding(textEncoding(value,'hex-encode'),'hex-decode')).toBe(value)
  expect(()=>textEncoding('ff','hex-decode')).toThrow()
+})
+
+it('checks pasted cookie policy without echoing cookie values', async()=>{
+ const output=await runTool('T05','Set-Cookie: sid=synthetic-secret; HttpOnly; SameSite=None')
+ expect(output).toContain('SameSite=None 쿠키의 Secure')
+ expect(output).not.toContain('synthetic-secret')
+ expect(()=>parseTimeline('2026-02-30T09:04:00Z Invalid')).toThrow('1행')
 })

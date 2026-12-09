@@ -1,6 +1,7 @@
+import { BlockStrip, EvidenceTimeline, loginEvidence, MissionSteps } from './LearningVisuals'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { base64, blockModel, checkCbcVector, compareGcm, mission, questions } from '../engines/learning'
+import { base64, blockModel, checkCbcVector, compareGcm, mission } from '../engines/learning'
 import { textEncoding } from '../engines/toolkit'
 import { catalog, entryPath, type Entry } from '../content/catalog'
 
@@ -19,32 +20,6 @@ function Question({ prompt, options, selected, onChange, name }: {
   return <fieldset><legend>{prompt}</legend>{options.map((option, index) => <label className="option" key={option}>
     <input type="radio" name={name} checked={selected === index} onChange={() => onChange(index)} /> {option}
   </label>)}</fieldset>
-}
-
-export function Academy({ onComplete }: { onComplete: () => void }) {
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [graded, setGraded] = useState(false)
-  return <>
-    <section className="panel prose">
-      <h2>학습 목표</h2><ul><li>ECB와 CBC의 블록 처리 차이를 설명합니다.</li><li>초기화 벡터(IV)와 메시지 인증을 구분합니다.</li></ul>
-      <p><strong>선수 지식</strong> 블록 암호와 배타적 논리합(XOR)의 기초</p>
-      <h2>왜 운영 모드가 필요할까요?</h2><p>블록 암호는 고정 길이 블록을 처리합니다. 더 긴 메시지를 처리하려면 블록과 블록을 어떻게 연결할지 정해야 합니다.</p>
-      <h2>ECB와 CBC의 차이</h2>
-      <p>전자 코드북(ECB)은 각 블록을 독립적으로 암호화합니다. 동일한 키와 평문 블록은 동일한 암호문을 만듭니다.</p>
-      <p>암호 블록 연결(CBC)은 첫 평문 블록을 IV와 XOR하고, 이후 블록은 직전 암호문과 XOR한 뒤 암호화합니다.</p>
-      <h2>실험</h2><p>반복 평문을 사용하고 IV를 바꿔 보세요. 어떤 모드에서 첫 출력이 바뀌나요?</p>
-      <Link className="button" to="/playground/l03">블록 모드 실험 열기</Link>
-      <h2>실무에서 확인할 점</h2><p>CBC의 IV는 예측 불가능해야 합니다. CBC 자체는 무결성을 제공하지 않습니다. 신규 설계에서는 인증된 암호화 방식을 우선 검토하세요.</p>
-    </section>
-    <section className="panel"><h2>이해도 확인</h2>{questions.map((q, i) => <div key={q.prompt}>
-      <Question {...q} name={`quiz-${i}`} selected={answers[i]} onChange={value => { setAnswers({ ...answers, [i]: value }); setGraded(false) }} />
-      {graded && <p role="status">{answers[i] === q.answer ? '정답' : '다시 확인'} · {q.explanation}</p>}
-    </div>)}
-    <button disabled={Object.keys(answers).length !== questions.length} onClick={() => {
-      setGraded(true)
-      if (questions.every((q, i) => answers[i] === q.answer)) onComplete()
-    }}>답안 확인</button></section>
-  </>
 }
 
 export function Lab({ onComplete }: { onComplete: () => void }) {
@@ -75,6 +50,7 @@ export function Lab({ onComplete }: { onComplete: () => void }) {
         setInput(input.map((old, i) => i === index ? Number(event.target.value) : old)); setStep(0)
       }} /></label>)}</div>
     <div className="flow" aria-label="평문, 연결값과 XOR, 교육용 블록 변환, 출력"><span>평문</span><b>→</b><span>{mode === 'CBC' ? '연결값과 XOR' : '독립 처리'}</span><b>→</b><span>블록 변환</span><b>→</b><span>출력</span></div>
+    <BlockStrip mode={mode} step={step} rows={rows}/>
     <div className="table-scroll"><table><thead><tr>{['블록', '평문', '연결값', '변환 입력', '출력'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>
       {rows.map(row => <tr key={row.index}><th>{row.index}</th><td>{row.plain}</td><td>{row.index <= step ? row.link ?? '—' : '대기'}</td><td>{row.index <= step ? row.mixed : '—'}</td><td>{row.index <= step ? row.output : '—'}</td></tr>)}
     </tbody></table></div>
@@ -97,16 +73,23 @@ export function Lab({ onComplete }: { onComplete: () => void }) {
   </section></>
 }
 
-export function Mission({ onComplete }: { onComplete: () => void }) {
+export function Mission({ entry, onComplete }: { entry: Entry; onComplete: () => void }) {
   const [stage, setStage] = useState(0)
   const [choice, setChoice] = useState<number>()
   const [feedback, setFeedback] = useState('')
   const [hint, setHint] = useState(false)
   const [passed, setPassed] = useState(false)
   const current = mission[stage]
-  return <><section className="panel"><h2>Kobong Corporation · 보안관제 브리핑</h2><p>아래 로그는 학습용 합성 자료입니다. 이상 징후를 조사하고 정상 업무 복구를 검증하세요.</p>
+  return <><section className="panel"><h2>Kobong Corporation · 보안관제 브리핑</h2><p>{entry.body}</p>
+    {entry.objectives&&<ul>{entry.objectives.map(objective=><li key={objective}>{objective}</li>)}</ul>}
+    <EvidenceTimeline/>
     <Evidence />
-  </section><section className="panel"><h2>조사 결정 · {Math.min(stage + 1, mission.length)}/{mission.length}</h2>
+    <details><summary>추가 조사 자료</summary><dl>
+      <dt>세션과 기기</dt><dd>가상 세션 A17. 기기 등록 여부는 미확인 상태입니다.</dd>
+      <dt>다중 인증</dt><dd>해당 인증 기록이 증거 목록에 포함되어 있지 않습니다.</dd>
+      <dt>내보내기 결과</dt><dd>요청 이벤트만 기록돼 있습니다. 결과는 별도 자료가 필요합니다.</dd>
+    </dl></details>
+  </section><section className="panel"><h2>조사 결정 · {Math.min(stage + 1, mission.length)}/{mission.length}</h2><MissionSteps login step={stage}/>
     {current ? <>
       <Question {...current} name="decision" selected={choice} onChange={value => { setChoice(value); setFeedback(''); setPassed(false) }} />
       <div className="actions">
@@ -119,23 +102,20 @@ export function Mission({ onComplete }: { onComplete: () => void }) {
       </div>
       {hint && <p>로그에 기록된 사실만 단정하고, 정상 업무와 증거 보존을 함께 고려하세요.</p>}
       <p role="status">{feedback}</p>
-    </> : <><p role="status">미션 완료 · 최초 완료 시 150 XP</p><ol>{mission.map(q => <li key={q.prompt}>{q.explanation}</li>)}</ol><div className="actions"><Link className="button" to="/progress">진도 확인</Link><button className="secondary" onClick={() => setStage(0)}>다시 풀기</button></div></>}
+    </> : <><p role="status">미션 완료 · 최초 완료 시 {entry.points} XP</p><ol>{mission.map(q => <li key={q.prompt}>{q.explanation}</li>)}</ol><div className="actions"><Link className="button" to="/progress">진도 확인</Link><button className="secondary" onClick={() => setStage(0)}>다시 풀기</button></div></>}
   </section></>
 }
 
 function Evidence() {
   return <div className="table-scroll"><table><thead><tr><th>시각</th><th>계정</th><th>이벤트</th></tr></thead><tbody>
-    <tr><td>09:00</td><td>user01</td><td>LOGIN_SUCCESS</td></tr>
-    <tr><td>09:02</td><td>admin</td><td>LOGIN_FAILED ×35</td></tr>
-    <tr><td>09:03</td><td>admin</td><td>LOGIN_SUCCESS</td></tr>
-    <tr><td>09:04</td><td>admin</td><td>EXPORT_REQUEST</td></tr>
+    {loginEvidence.map(({time,account,event,count})=><tr key={time}><td>{time}</td><td>{account}</td><td>{event}{count>1?` ×${count}`:''}</td></tr>)}
   </tbody></table></div>
 }
 
 export function Incident() {
   return <section className="panel prose"><div className="pill">가상 훈련 기록 · 조사 중</div>
     <h2>관찰 시간과 기록 상태</h2><dl><dt>발생 시각</dt><dd>가상 시나리오 09:02–09:04</dd><dt>공개일</dt><dd>해당 없음 (가상 사례)</dd><dt>확인 기준</dt><dd>합성 로그에 포함된 이벤트</dd></dl>
-    <h2>확인된 사실</h2><Evidence />
+    <h2>확인된 사실</h2><EvidenceTimeline/><Evidence />
     <h2>원인과 영향</h2><p>계정 탈취는 가능한 가설입니다. 내보내기 요청의 성공 여부 및 실제 데이터 반출은 확인되지 않았습니다.</p>
     <h2>대응 및 재검증</h2><p>인증·세션 기록을 보존하고, 기기와 다중 인증(MFA) 정보를 확인합니다. 의심 세션 조치 후 정상 업무와 기록 보존 여부를 검증합니다.</p>
     <Link className="button" to="/missions/m02">관련 미션 열기</Link>

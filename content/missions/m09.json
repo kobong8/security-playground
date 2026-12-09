@@ -1,0 +1,30 @@
+{
+  "id": "M09",
+  "title": "사고 대응 훈련",
+  "summary": "가상 타임라인에 탐지, 영향을 받은 시스템, 정상 시스템이 구분됩니다.",
+  "section": "missions",
+  "tags": [
+    "Blue Team",
+    "가상 훈련"
+  ],
+  "sources": [
+    {
+      "title": "OWASP ASVS",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/",
+      "version": "5.0",
+      "accessed": "2026-12-09"
+    }
+  ],
+  "related": [
+    "L10"
+  ],
+  "status": "published",
+  "updatedAt": "2026-12-09",
+  "body": "가상 타임라인에 탐지, 영향을 받은 시스템, 정상 시스템이 구분됩니다.",
+  "points": 350,
+  "template": "policy",
+  "objectives": [
+    "합성 증거에서 업무 요구와 보호 조건을 구분합니다.",
+    "정책 변경의 결과를 기준에 맞춰 검증합니다."
+  ]
+}

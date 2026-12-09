@@ -1,0 +1,30 @@
+{
+  "id": "M03",
+  "title": "노출된 API",
+  "summary": "가상 권한표: 소유자와 감사 담당자의 업무 목적이 다릅니다.",
+  "section": "missions",
+  "tags": [
+    "Developer",
+    "가상 훈련"
+  ],
+  "sources": [
+    {
+      "title": "OWASP ASVS",
+      "url": "https://owasp.org/www-project-application-security-verification-standard/",
+      "version": "5.0",
+      "accessed": "2026-12-09"
+    }
+  ],
+  "related": [
+    "L10"
+  ],
+  "status": "published",
+  "updatedAt": "2026-12-09",
+  "body": "가상 권한표: 소유자와 감사 담당자의 업무 목적이 다릅니다.",
+  "points": 250,
+  "template": "policy",
+  "objectives": [
+    "합성 증거에서 업무 요구와 보호 조건을 구분합니다.",
+    "정책 변경의 결과를 기준에 맞춰 검증합니다."
+  ]
+}
