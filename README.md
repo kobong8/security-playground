@@ -46,3 +46,7 @@ npm run test:e2e
 예상 배포: `https://kobong8.github.io/security-playground/`. GitHub Pages는 정적 호스팅이므로 실습은 브라우저 모델로 구현한다. 실제 취약 서버는 별도 로컬 실습 프로젝트의 후속 범위이다.
 
 [Phase 0–1 구현 및 검증 기록](docs/IMPLEMENTATION_STATUS.md)
+
+## GitHub Pages 게시 절차
+
+사용자가 게시를 승인하면 GitHub의 **Settings → Pages → Build and deployment**에서 **GitHub Actions**를 선택하고, **Actions → Publish Pages manually → Run workflow**에서 `main`을 실행합니다. 워크플로는 검사와 Chromium 테스트를 통과한 `dist/`를 게시합니다. 완료 후 `/security-playground/#/academy/c06`을 직접 열고 새로고침해 자산과 상세 경로를 확인합니다.
