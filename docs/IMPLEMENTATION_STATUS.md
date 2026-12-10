@@ -127,3 +127,12 @@ Windows 실환경, 화면 낭독기를 포함한 수동 접근성 시험, 실제
 - Security Toolkit에서 실무 도구 가이드와 브라우저 도구를 구분한다. Fortify, Trivy, Wireshark, GitHub Secret Scanning 카드가 각 안내 페이지를 열며, Wireshark 안내에서 합성 캡처의 표시 필터를 조작할 수 있다.
 - 사고 기록에 Colonial Pipeline, CrowdStrike Falcon 업데이트 장애, Volt Typhoon 공동 권고, Codecov Bash Uploader를 추가했다. 공개 자료로 확인한 내용과 학습용 적용 예제를 구분했다.
 - `npm run dev` 후 `#/playground/l05`, `#/playground/l08`, `#/toolkit`, `#/incidents`에서 확인할 수 있다.
+
+### 실험 조작 방식 다양화
+
+- L01은 마스크 비트 스위치로 목표 출력과 동일한 값을 만든 뒤 같은 마스크로 복원한다.
+- L02는 입력 두 개를 바꿔 Feistel 라운드를 진행하거나 이전 상태로 되감는다. 같은 시작값을 SPN 모형에도 적용한다.
+- L04는 두 문장의 SHA-256 또는 HMAC-SHA-256 결과를 같은 위치끼리 표시한다. HMAC은 공개 교육용 키로 계산한다.
+- L06은 가상 서버 주소를 변경한 후 DNS 캐시 만료 전후 응답을 기록하고 L07은 인증서의 이름, 발급자, 만료일을 사례별로 판정한다.
+- L09는 합성 메모의 원문 보기와 미리 정의한 서식 렌더링을 비교한 후 출처와 쿠키 실험으로 이어 간다.
+- 브라우저에서 `npm run dev`를 실행한 뒤 `/security-playground/#/playground`에서 각 실험을 선택한다.

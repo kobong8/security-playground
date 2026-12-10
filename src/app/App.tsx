@@ -10,10 +10,14 @@ import { Glossary, TermCard, ThemePicker } from '../features/Glossary'
 import { searchTerms } from '../content/glossary'
 import { ToolScreen } from '../features/Practice'
 import { DefenseLab } from '../features/Defense'
-import { miniLabs } from '../content/foundations'
-import { FoundationLab } from '../features/Foundations'
+import { CertificateLab, DnsLab, RoundLab, XorLab } from '../features/Foundations'
+import { HashLab } from '../features/HashLab'
 import { Detail, Incident, Lab, Toolkit } from '../features/screens'
 import { complete, emptyProgress, mergeProgress, toggleBookmark, progressSchema, readProgress, writeProgress, type Progress } from '../storage/progress'
+
+const labScreens: Partial<Record<string, typeof XorLab>> = {
+  L01: XorLab, L02: RoundLab, L04: HashLab, L05: TcpLab, L06: DnsLab, L07: CertificateLab, L08: QueueLab,
+}
 
 const DocumentScreen = lazy(() => import('../features/DocumentScreen').then(module => ({ default: module.DocumentScreen })))
 
@@ -151,7 +155,7 @@ export function App() {
     text.toLowerCase().includes(query.trim().toLowerCase()))) : []
   const terms = searchTerms(query)
   const tool = tools.find(item => item[0] === entry?.id)
-  const lab = miniLabs.find(item => item[0] === entry?.id)
+  const LabScreen = entry && labScreens[entry.id]
   const onComplete = () => { if (entry) save(complete(progress, entry.id)) }
   return <div className="layout" onKeyDown={event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
@@ -191,7 +195,7 @@ export function App() {
             {bookmarkSave?.id===entry.id && <small role="status">{{saving:'북마크 저장 중…',saved:'북마크를 저장했습니다.',removed:'북마크를 삭제했습니다.',temporary:'이 탭에만 북마크를 적용했습니다.'}[bookmarkSave.state]}</small>}
           </div>
           <ActivityGuide id={entry.id} />
-          {entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : entry.id === 'L05' ? <TcpLab done={onComplete}/> : entry.id === 'L08' ? <QueueLab done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
+          {entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : LabScreen ? <LabScreen done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
         </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
           <CatalogList key={path} path={path} progress={progress}/></> :

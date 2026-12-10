@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { cookieDecision, firewallDecision, spn } from '../engines/models'
 
-export function SpnComparison({value}:{value:number}) {
-  const result = spn(value,9,60)
+export function SpnComparison({value,right}:{value:number;right:number}) {
+  const result = spn(value,right,60)
   return <div className="confirm"><h3>치환·순열 네트워크(SPN) 비교</h3>
     <p>교육용 8비트 모형입니다. 두 절반을 교환하는 Feistel과 달리, SPN은 전체 비트의 위치를 바꿉니다.</p>
     <dl><dt>키 결합</dt><dd>{result.mixed.toString(2).padStart(8,'0')}</dd>

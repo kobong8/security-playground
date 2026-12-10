@@ -176,3 +176,8 @@ progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress
 .packet-trace{padding:0;list-style:none}
 .packet-trace li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
 .packet-trace button[aria-pressed=true]{border-color:var(--primary);text-decoration:underline}
+.bit-switch{min-width:32px;padding:4px 8px}
+.bit-switch[aria-pressed=true]{background:var(--active);border-color:var(--primary);text-decoration:underline}
+.hash-pair{margin-top:16px}
+.hash-pair code{display:block;margin:4px 0 10px;overflow-wrap:anywhere;letter-spacing:.035em}
+.hash-pair code span[data-changed=true]{background:var(--active);font-weight:750;text-decoration:underline}
