@@ -168,3 +168,8 @@ progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress
 .block-picture-grid span[data-value="1"]{background:#315883;color:#fff}
 .block-picture-grid span[data-encrypted=true]{background:#efdff6;color:#4a2959}
 .block-picture-grid span[data-encrypted=true][data-value="1"]{background:#69407a;color:#fff}
+
+.glossary-index{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.glossary-index a{display:inline-flex;align-items:center;justify-content:center;min-height:34px;min-width:34px;padding:3px 8px;border:1px solid var(--border);border-radius:8px;text-decoration:none}
+.glossary-index a[aria-current=true]{background:color-mix(in srgb,var(--primary) 16%,transparent);border-color:var(--primary);font-weight:750;text-decoration:underline}
+.glossary-group h2{margin:18px 0 6px;color:var(--primary)}

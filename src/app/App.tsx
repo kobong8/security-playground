@@ -180,7 +180,7 @@ export function App() {
     {drawer && <button className="backdrop" onClick={() => { setDrawer(false); toggle.current?.focus() }} aria-label="메뉴 닫기"/>}
     <aside id="navigation" className={drawer ? 'nav open' : 'nav'}><nav aria-label="주 메뉴">{menu.map(([url, name, label, icon]) => <NavLink key={url} to={url} end={url === '/'} onClick={navigate}>
       <span className="nav-icon" aria-hidden="true">{icon}</span><span>{name}<small>{label}</small></span>
-    </NavLink>)}</nav><div className="nav-footer"><span>◔</span><div>학습 진행률 <strong>{progress.completed.length}/{countable.length}</strong><progress aria-label="학습 진행률" value={progress.completed.length} max={countable.length}/></div></div></aside>
+    </NavLink>)}<NavLink to="/glossary" onClick={navigate}><span className="nav-icon" aria-hidden="true">≡</span><span>용어 사전<small>Glossary</small></span></NavLink></nav><div className="nav-footer"><span>◔</span><div>학습 진행률 <strong>{progress.completed.length}/{countable.length}</strong><progress aria-label="학습 진행률" value={progress.completed.length} max={countable.length}/></div></div></aside>
     <main id="content" tabIndex={-1} ref={main}>
       {path !== '/' && <div className="breadcrumb"><Link to="/">홈</Link> <span aria-hidden="true">/</span> {entry && section ? <><Link to={section[0]}>{section[1]}</Link> <span aria-hidden="true">/</span> {entry.title}</> : path==='/glossary'?'보안 용어 사전':section?.[1] ?? '페이지 없음'}</div>}
       {memoryOnly && <p role="status" className="notice">진도 저장소에 접근할 수 없어 이 탭의 메모리에 기록합니다. 기존 기록은 유지됩니다.</p>}

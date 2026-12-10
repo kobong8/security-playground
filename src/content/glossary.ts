@@ -1,5 +1,10 @@
 const vocabulary = [
   ['CIA','Confidentiality, Integrity, Availability','기밀성·무결성·가용성','인가된 사람만 읽고, 올바른 변경만 반영되며, 필요한 때 서비스를 이용할 수 있어야 한다는 세 가지 보안 목표.','F01'],
+  ['', 'Confidentiality', '기밀성', '정보를 볼 수 있는 범위를 지키는 성질. 학생이 자신의 성적표만 읽게 제한하는 것이 한 예입니다.', 'F01'],
+  ['', 'Integrity', '무결성', '정보가 승인 없이 바뀌거나 손상되지 않게 보호하는 성질. 성적표의 변경 권한과 변경 이력을 점검할 수 있습니다.', 'F01'],
+  ['', 'Availability', '가용성', '권한을 가진 사람이 필요한 때 정보나 서비스를 이용할 수 있는 성질. 백업으로 서비스를 복구하고 조회를 확인하는 것이 한 예입니다.', 'F01'],
+  ['AAD', 'Additional Authenticated Data', '연관 데이터', '암호화하지 않아도 인증 태그의 검증 범위에 들어가는 자료. 메시지 형식 번호처럼 수신자가 먼저 읽어야 하는 값을 넣을 수 있습니다.', 'C07'],
+  ['', 'Authentication Tag', '인증 태그', '공유 키로 계산하며, 받은 암호문이나 연관 데이터가 변경됐는지 확인하는 값. AES-GCM에서는 검증에 실패한 평문을 사용하지 않습니다.', 'C07'],
   ['AuthN','Authentication','인증','요청자가 누구인지 확인하는 과정. 로그인이나 다중 인증이 대표적인 예입니다.','F02'],
   ['AuthZ','Authorization','인가','확인된 사용자가 특정 기능이나 데이터에 접근해도 되는지 판단하는 과정.','F02'],
   ['MFA','Multi-Factor Authentication','다중 인증','비밀번호 같은 지식과 보안 키 같은 소유 등 서로 다른 유형의 증거를 조합해 신원을 확인하는 방식.','M02'],
@@ -78,4 +83,40 @@ export function searchTerms(query:string) {
     const rank=names[0]===exact?0:names.includes(exact)?1:names.some(name=>name.startsWith(exact))?2:3
     return {term,matches,rank}
   }).filter(result=>result.matches).sort((a,b)=>a.rank-b.rank).map(result=>result.term)
+}
+
+export type GlossaryOrder = 'ko' | 'en'
+const initials = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'
+const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const collators = {
+  ko: new Intl.Collator('ko', { numeric: true }),
+  en: new Intl.Collator('en', { numeric: true }),
+}
+
+export function termIndex(term: typeof glossary[number], order: GlossaryOrder) {
+  const first = (order === 'ko' ? term.ko : term.short || term.full).normalize('NFC').trim()[0] ?? ''
+  const code = first.charCodeAt(0)
+  if (order === 'ko' && code >= 0xac00 && code <= 0xd7a3) {
+    return initials[Math.floor((code - 0xac00) / 588)]
+  }
+  if (/^[0-9]$/.test(first)) return '0–9'
+  return /^[a-z]$/i.test(first) ? first.toUpperCase() : '기타'
+}
+
+export function glossarySections(terms: typeof glossary, order: GlossaryOrder) {
+  const collator = collators[order]
+  const name = (term: typeof glossary[number]) => order === 'ko' ? term.ko : term.short || term.full
+  const sorted = [...terms].sort((a, b) => collator.compare(name(a), name(b)) || collator.compare(a.full, b.full))
+  const groups = new Map<string, typeof glossary>()
+  for (const term of sorted) {
+    const label = termIndex(term, order)
+    const entries = groups.get(label)
+    if (entries) entries.push(term)
+    else groups.set(label, [term])
+  }
+  const keys = order === 'ko' ? [...initials, ...latin, '0–9', '기타'] : ['0–9', ...latin, '기타']
+  return keys.flatMap(label => {
+    const entries = groups.get(label)
+    return entries ? [{ label, entries }] : []
+  })
 }

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 
-test('seven menus, detail reload, keyboard and responsive screenshots', async ({ page }, info) => {
+test('main menus, detail reload, keyboard and responsive screenshots', async ({ page }, info) => {
   const consoleErrors: string[] = []
   page.on('pageerror', error => consoleErrors.push(error.message))
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await page.goto('./')
   const nav = page.getByRole('navigation', { name: '주 메뉴' })
-  await expect(nav.getByRole('link')).toHaveCount(7)
+  await expect(nav.getByRole('link')).toHaveCount(8)
   for (const name of ['Academy', 'Playground', 'Cyber Mission', 'Incident Archive', 'Security Toolkit', 'My Progress', 'Overview']) {
     await nav.getByRole('link', { name: new RegExp(name) }).click()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -278,4 +278,26 @@ test('beginner path starts at CIA and teaches XOR, ECB leakage and GCM interacti
 
   await page.goto('./#/academy/a01')
   await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없습니다' })).toBeVisible()
+})
+
+test('glossary index opens shareable letters and distinguishes identical abbreviations', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('./#/glossary')
+  const index = page.getByRole('navigation', { name: '용어 색인' })
+  await index.getByRole('link', { name: 'ㄱ', exact: true }).click()
+  await expect(index.getByRole('link', { name: 'ㄱ', exact: true })).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('link', { name: /CIA 기밀성/ })).toBeVisible()
+  await page.getByRole('link', { name: '영문 A–Z' }).click()
+  await index.getByRole('link', { name: '0–9', exact: true }).click()
+  await expect(page.getByRole('link', { name: /3DES 삼중 DES/ })).toBeVisible()
+  await index.getByRole('link', { name: 'O', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'OTP 일회용 비밀번호' })).toBeVisible()
+  await page.getByRole('link', { name: 'OTP 일회용 패드' }).click()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'OTP · 일회용 패드' })).toBeVisible()
+  await page.getByRole('link', { name: '색인으로 돌아가기' }).click()
+  await expect(index.getByRole('link', { name: 'O', exact: true })).toHaveAttribute('aria-current', 'true')
+  await page.getByRole('searchbox', { name: '용어 검색', exact: true }).fill('초기화 벡터')
+  await expect(page.getByRole('link', { name: 'IV 초기화 벡터' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
