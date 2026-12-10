@@ -27,6 +27,6 @@ describe('Phase 1', () => {
     const record = complete(emptyProgress, 'F01')
     expect(complete(record, 'F01').completed).toEqual(['F01'])
     expect(progressSchema.safeParse({ schemaVersion: 1, completed: [], secret: 'private' }).success).toBe(false)
-    expect(progressSchema.safeParse({ schemaVersion: 1, completed: ['T01'] }).success).toBe(false)
+    expect(progressSchema.safeParse({ schemaVersion: 1, completed: ['T99'] }).success).toBe(false)
   })
 })

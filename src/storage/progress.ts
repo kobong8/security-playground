@@ -2,7 +2,7 @@ import { openDB } from 'idb'
 import { z } from 'zod'
 import { catalog } from '../content/catalog'
 
-const eligible = catalog.filter(item => ['academy', 'playground'].includes(item.section)).map(item => item.id)
+const eligible = catalog.map(item => item.id)
 const retiredIds = new Set(['A01', ...Array.from({ length: 10 }, (_, index) => `M${String(index + 1).padStart(2, '0')}`)])
 export const progressSchema = z.object({
   schemaVersion: z.literal(1),

@@ -30,12 +30,17 @@ const menu = [
   ['/toolkit', 'Security Toolkit', '도구', '⌘'],
   ['/progress', 'My Progress', '내 진도', '◔'],
 ] as const
-const countable = catalog.filter(item => ['academy', 'playground'].includes(item.section))
+const countable = catalog
 const progressCategories = [...new Set(countable.map(categoryOf))].map(label=>({
   label, entries: countable.filter(item=>categoryOf(item)===label),
 }))
 const levelName = { intro: '입문', basic: '기초', advanced: '심화' }
-const pathways = orderedLessons.slice(0, 3)
+const overviewSections = [
+  { id: 'academy', title: '학습', empty: '모든 학습 단원을 완료했습니다.', entries: orderedLessons },
+  { id: 'playground', title: '실험', empty: '모든 실험을 완료했습니다.', entries: catalog.filter(item => item.section === 'playground').sort((a, b) => a.id.localeCompare(b.id)) },
+  { id: 'incidents', title: '사고 분석', empty: '모든 사고 사례를 확인했습니다.', entries: catalog.filter(item => item.section === 'incidents') },
+  { id: 'toolkit', title: '도구', empty: '모든 도구를 확인했습니다.', entries: catalog.filter(item => item.section === 'toolkit') },
+]
 
 function Card({ item, progress }: { item: Entry; progress: Progress }) {
   const nav = menu.find(([path]) => path === '/' + item.section)
@@ -47,13 +52,15 @@ function Card({ item, progress }: { item: Entry; progress: Progress }) {
 }
 
 function Overview({ progress }: { progress: Progress }) {
-  const next = orderedLessons.find(item => !progress.completed.includes(item.id))
+  const completed = new Set(progress.completed)
+  const remaining = overviewSections.map(section => ({ ...section, pending: section.entries.filter(item => !completed.has(item.id)) }))
+  const next = remaining.find(section => section.pending.length > 0)?.pending[0]
   return <>
     <section className="hero">
       <div className="hero-copy"><span className="hero-tag">Security Playground</span>
         <h1>보안을 배우고,<br />직접 확인하세요.</h1>
         <p>개념을 읽고, 실험으로 원리를 확인하고, 가상의 사고를 조사해 보세요.</p>
-        <Link className="button" to={next ? entryPath(next) : '/progress'}>{next ? '학습 시작하기' : '학습 기록 보기'} <span aria-hidden="true">→</span></Link>
+        <Link className="button" to={next ? entryPath(next) : '/progress'}>{next ? (completed.size === 0 ? '학습 시작하기' : '이어서 학습하기') : '학습 기록 보기'} <span aria-hidden="true">→</span></Link>
       </div>
       <div className="hero-art" aria-hidden="true">
         <div className="signal signal-a"></div><div className="signal signal-b"></div>
@@ -62,11 +69,16 @@ function Overview({ progress }: { progress: Progress }) {
         <span className="satellite sat-a">기밀성</span><span className="satellite sat-b">무결성</span><span className="satellite sat-c">가용성</span>
       </div>
     </section>
-    <div className="section-head"><div><h2>학습 경로</h2><p>기초 개념에서 실험과 사고 대응까지</p></div>
-      <Link className="secondary button" to="/progress">진도 {progress.completed.length}/{countable.length}</Link></div>
-    <div className="cards">{pathways.map(item => <Card key={item.id} item={item} progress={progress}/>)}</div>
-    <div className="section-head"><h2>사고 분석과 실무 도구</h2></div>
-    <div className="cards cards-two">{catalog.filter(item => item.section === 'incidents' || item.section === 'toolkit').map(item => <Card key={item.id} item={item} progress={progress}/>)}</div>
+    <div className="section-head"><h2>남은 콘텐츠</h2>
+      <Link className="secondary button" to="/progress">진도 {completed.size}/{countable.length}</Link></div>
+    {remaining.map(({ id, title, empty, pending }) => <section key={id} aria-labelledby={`overview-${id}`}>
+      <div className="section-head">
+        <div><h3 id={`overview-${id}`}>{title}</h3><p>남은 항목 {pending.length}개</p></div>
+        <Link className="secondary button" to={`/${id}`}>{title} 전체 보기</Link>
+      </div>
+      {pending.length ? <div className="cards">{pending.slice(0, 3).map(item => <Card key={item.id} item={item} progress={progress} />)}</div>
+        : <p>{empty}</p>}
+    </section>)}
   </>
 }
 
@@ -79,7 +91,7 @@ function ProgressScreen({ progress, save }: { progress: Progress; save: (value: 
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'security-playground-progress.json'; anchor.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
-  return <><header className="detail-heading"><span className="eyebrow">My Progress</span><h1>내 진도</h1><p>이 브라우저에 기록된 학습과 실험 완료 상태입니다.</p></header>
+  return <><header className="detail-heading"><span className="eyebrow">My Progress</span><h1>내 진도</h1><p>이 브라우저에 기록된 학습·실험 완료와 사고 분석·도구 확인 상태입니다.</p></header>
     <div className="stats"><section className="panel"><h2>완료한 활동</h2><strong>{progress.completed.length}/{countable.length}</strong></section>
       <section className="panel"><h2>저장한 항목</h2><strong>{progress.bookmarks.length}개</strong></section></div>
     <section className="panel"><h2>분야별 진도</h2><ul className="records">{progressCategories.map(({label,entries})=><li key={label}>
@@ -198,6 +210,11 @@ export function App() {
           <ActivityGuide id={entry.id} />
           {entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : LabScreen ? <LabScreen done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
+          {(entry.section === 'incidents' || entry.section === 'toolkit') && <section className="panel">
+            <button disabled={progress.completed.includes(entry.id)} onClick={onComplete}>
+              {progress.completed.includes(entry.id) ? '확인 완료' : '확인 완료로 표시'}
+            </button>
+          </section>}
         </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
           <CatalogList key={path} path={path} progress={progress}/></> :
         <section className="panel"><h1>페이지를 찾을 수 없습니다</h1><Link to="/">둘러보기로 돌아가기</Link></section>}
