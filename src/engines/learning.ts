@@ -36,17 +36,20 @@ export const mission = [
   { prompt: '복구를 마치기 전에 무엇을 검증할까요?', options: ['정상 계정 이용이 가능하고 증거가 보존됐는지 확인한다', '사고 알림이 사라졌는지만 확인한다'], answer: 0, explanation: '복구는 정상 업무와 조사 가능성을 모두 확인해야 완료할 수 있습니다.' },
 ]
 
-export async function compareGcm() {
+export async function compareGcm(change: 'tag' | 'ciphertext' | 'aad' = 'tag') {
   const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 128 }, false, ['encrypt', 'decrypt'])
   const iv = crypto.getRandomValues(new Uint8Array(12))
-  const params = { name: 'AES-GCM', iv }
+  const additionalData = Uint8Array.of(1)
+  const params = { name: 'AES-GCM', iv, additionalData }
   const sample = new TextEncoder().encode('Security Playground sample')
   const encrypted = new Uint8Array(await crypto.subtle.encrypt(params, key, sample))
   const decoded = await crypto.subtle.decrypt(params, key, encrypted)
   const modified = encrypted.slice()
-  modified[modified.length - 1] ^= 1
+  if (change === 'tag') modified[modified.length - 1] ^= 1
+  if (change === 'ciphertext') modified[0] ^= 1
+  const receiveParams = change === 'aad' ? { ...params, additionalData: Uint8Array.of(2) } : params
   let rejected = false
-  try { await crypto.subtle.decrypt(params, key, modified) }
+  try { await crypto.subtle.decrypt(receiveParams, key, modified) }
   catch (error) {
     if (!(error instanceof DOMException) || error.name !== 'OperationError') throw error
     rejected = true

@@ -160,3 +160,11 @@ progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress
 .activity-guide summary{cursor:pointer;font-weight:700;color:var(--primary)}
 .activity-guide h2{font-size:1.05rem}
 .activity-guide p:last-child{margin-bottom:0}
+.xor-table td{text-align:center;font-family:ui-monospace,monospace}
+.xor-table td[data-flipped=true]{background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.block-picture{margin:0}
+.block-picture-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;max-width:17rem}
+.block-picture-grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:3px;background:#d8e8f8;color:#153553;font:600 .8rem ui-monospace,monospace}
+.block-picture-grid span[data-value="1"]{background:#315883;color:#fff}
+.block-picture-grid span[data-encrypted=true]{background:#efdff6;color:#4a2959}
+.block-picture-grid span[data-encrypted=true][data-value="1"]{background:#69407a;color:#fff}

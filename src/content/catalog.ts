@@ -67,6 +67,6 @@ export const entryPath = (item: Entry) => `/${item.section}/${item.id.toLowerCas
 
 export const categories: Record<string,string> = {
   C:'암호학', N:'네트워크', W:'웹 보안', F:'보안 개론', I:'사고 대응', D:'DevSecOps',
-  A:'AI', S:'시스템', K:'클라우드', E:'포렌식', P:'개인정보',
+  S:'시스템', K:'클라우드', E:'포렌식', P:'개인정보',
 }
 export const categoryOf = (item: Entry) => item.category ?? categories[item.id[0]] ?? '기타'

@@ -3,11 +3,12 @@ import { z } from 'zod'
 import { catalog } from '../content/catalog'
 
 const eligible = catalog.filter(item => ['academy', 'playground', 'missions'].includes(item.section)).map(item => item.id)
+const removedLesson = 'A01'
 export const progressSchema = z.object({
   schemaVersion: z.literal(1),
-  bookmarks: z.array(z.string().refine(id => catalog.some(item => item.id === id))).max(catalog.length).default([]),
-  completed: z.array(z.string().refine(id => eligible.includes(id))).max(eligible.length),
-}).strict().transform(value => ({ ...value, completed: [...new Set(value.completed)], bookmarks: [...new Set(value.bookmarks)] }))
+  bookmarks: z.array(z.string().refine(id => id === removedLesson || catalog.some(item => item.id === id))).max(catalog.length + 1).default([]),
+  completed: z.array(z.string().refine(id => id === removedLesson || eligible.includes(id))).max(eligible.length + 1),
+}).strict().transform(value => ({ ...value, completed: [...new Set(value.completed.filter(id => id !== removedLesson))], bookmarks: [...new Set(value.bookmarks.filter(id => id !== removedLesson))] }))
 export type Progress = z.infer<typeof progressSchema>
 export const emptyProgress: Progress = { schemaVersion: 1, completed: [], bookmarks: [] }
 export function complete(progress: Progress, id: string) {

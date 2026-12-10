@@ -1,3 +1,4 @@
+import { curriculum, orderedLessons } from '../content/curriculum'
 import { ActivityGuide } from '../features/ActivityGuide'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -29,7 +30,7 @@ const progressCategories = [...new Set(countable.map(categoryOf))].map(label=>({
   label, entries: countable.filter(item=>categoryOf(item)===label),
 }))
 const levelName = { intro: '입문', basic: '기초', advanced: '심화' }
-const pathways = ['C06', 'L03', 'M02'].map(id => catalog.find(item => item.id === id)!)
+const pathways = orderedLessons.slice(0, 3)
 
 function Card({ item, progress }: { item: Entry; progress: Progress }) {
   const nav = menu.find(([path]) => path === '/' + item.section)
@@ -41,7 +42,7 @@ function Card({ item, progress }: { item: Entry; progress: Progress }) {
 }
 
 function Overview({ progress }: { progress: Progress }) {
-  const next = pathways.find(item => !progress.completed.includes(item.id))
+  const next = orderedLessons.find(item => !progress.completed.includes(item.id))
   return <>
     <section className="hero">
       <div className="hero-copy"><span className="hero-tag">Security Playground</span>
@@ -53,7 +54,7 @@ function Overview({ progress }: { progress: Progress }) {
         <div className="signal signal-a"></div><div className="signal signal-b"></div>
         <div className="orbit orbit-wide"></div><div className="orbit orbit-narrow"></div>
         <div className="core"><span>01</span><span>10</span><span>11</span><span>00</span></div>
-        <span className="satellite sat-a">XOR</span><span className="satellite sat-b">IV</span><span className="satellite sat-c">CBC</span>
+        <span className="satellite sat-a">기밀성</span><span className="satellite sat-b">무결성</span><span className="satellite sat-c">가용성</span>
       </div>
     </section>
     <div className="section-head"><div><h2>학습 경로</h2><p>기초 개념에서 실험과 사고 대응까지</p></div>
@@ -205,7 +206,7 @@ function CatalogList({path,progress}:{path:string;progress:Progress}) {
   const [category,setCategory] = useState('')
   const [level,setLevel] = useState('')
   const [tag,setTag] = useState('')
-  const entries = catalog.filter(item => '/' + item.section === path)
+  const entries = path === '/academy' ? orderedLessons : catalog.filter(item => '/' + item.section === path)
   const visible = entries.filter(item => (!category || categoryOf(item)===category)
     && (!level || item.level===level) && (!tag || item.tags.includes(tag)))
   const fields = [
@@ -221,16 +222,20 @@ function CatalogList({path,progress}:{path:string;progress:Progress}) {
         </select></div>)}
       <small role="status">{visible.length}개 단원</small>
     </div>}
-    {visible.length ? <div className="cards">{visible.map(item=><Card key={item.id} item={item} progress={progress}/>)}</div>
-      : <p role="status">선택한 조건에 맞는 단원이 없습니다.</p>}
+    {visible.length === 0 && <p role="status">선택한 조건에 맞는 단원이 없습니다.</p>}
+    {path === '/academy' ? curriculum.map(group => {
+      const groupLessons = group.lessons.filter(item => visible.includes(item))
+      return groupLessons.length > 0 && <section key={group.title}>
+        <div className="section-head"><h2>{group.title}</h2></div>
+        <div className="cards">{groupLessons.map(item => <Card key={item.id} item={item} progress={progress} />)}</div>
+      </section>
+    }) : <div className="cards">{visible.map(item => <Card key={item.id} item={item} progress={progress} />)}</div>}
   </>
 }
 
 function LessonNavigation({entry}:{entry:Entry}) {
-  const lessons = catalog.filter(item=>item.section==='academy' && categoryOf(item)===categoryOf(entry))
-    .sort((first,second)=>first.id.localeCompare(second.id))
-  const index=lessons.findIndex(item=>item.id===entry.id)
-  const previous=lessons[index-1], next=lessons[index+1]
+  const index = orderedLessons.indexOf(entry)
+  const previous = orderedLessons[index - 1], next = orderedLessons[index + 1]
   if(!previous&&!next) return null
   return <nav aria-label="이전 및 다음 단원" className="actions">
     {previous&&<Link className="button secondary" to={entryPath(previous)}>이전 · {previous.title}</Link>}

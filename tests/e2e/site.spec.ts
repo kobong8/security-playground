@@ -185,7 +185,7 @@ test('global glossary, persistent dark theme and live mission visualization', as
   const terms=page.getByRole('region',{name:'용어 검색 결과'})
   await expect(terms.getByText('Cipher Block Chaining',{exact:true})).toBeVisible()
   await terms.getByRole('link',{name:/ECB와 CBC/}).click()
-  await expect(page.getByRole('heading',{name:'처음 배우는 분을 위한 예제'})).toBeVisible()
+  await expect(page.getByRole('heading',{name:'그림에서 무엇이 새어 나올까?'})).toBeVisible()
   await page.getByLabel('화면 테마').selectOption('dark')
   await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
   await page.reload()
@@ -246,4 +246,36 @@ test('textbook diagrams, comparison tables and activity instructions render on n
     await guide.locator('summary').click()
     await expect(guide.getByText(step, { exact: true })).toBeVisible()
   }
+})
+
+test('beginner path starts at CIA and teaches XOR, ECB leakage and GCM interactively', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 840 })
+  await page.goto('./')
+  await page.getByRole('link', { name: /학습 시작하기/ }).click()
+  await expect(page.getByRole('heading', { name: 'CIA와 보안 위험', level: 1 })).toBeVisible()
+  for (const heading of ['1. 기밀성', '2. 무결성', '3. 가용성']) {
+    await expect(page.getByRole('heading', { name: new RegExp(heading) })).toBeVisible()
+  }
+  await expect(page.getByRole('link', { name: /다음 · 인증과 인가/ })).toBeVisible()
+
+  await page.goto('./#/academy/c02')
+  const input = page.getByRole('textbox', { name: '입력 비트열' })
+  await input.fill('1111')
+  await page.getByRole('textbox', { name: '마스크 비트열' }).fill('1010')
+  await expect(page.getByText('1111 ⊕ 1010 = 0101 · 복원 결과 1111')).toBeVisible()
+  await input.fill('1020')
+  await expect(page.getByText(/네 자리가 필요합니다/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+
+  await page.goto('./#/academy/c06')
+  await expect(page.getByRole('img', { name: /윤곽 모양이 평문과 같습니다/ })).toBeVisible()
+  await page.getByRole('link', { name: /다음 · AES-GCM/ }).click()
+  for (const target of ['인증 태그', '암호문 본문', '연관 데이터(AAD)']) {
+    await page.getByRole('radio', { name: target, exact: true }).check()
+    await page.getByRole('button', { name: '원본과 변경본 검증' }).click()
+    await expect(page.getByText(/원본: 인증 성공.*변경본: 인증 실패/)).toBeVisible()
+  }
+
+  await page.goto('./#/academy/a01')
+  await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없습니다' })).toBeVisible()
 })

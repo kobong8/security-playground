@@ -1,3 +1,5 @@
+import { GcmPractice } from './GcmPractice'
+import { XorPractice } from './XorPractice'
 import type { ReactNode } from 'react'
 
 function Figure({ caption, children }: { caption: string; children: ReactNode }) {
@@ -24,7 +26,7 @@ export function ChapterTable({ caption, headers, rows }: { caption: string; head
   return <Figure caption={caption}>
     <table aria-label={caption}>
       <thead><tr>{headers.map(header => <th key={header} scope="col">{header}</th>)}</tr></thead>
-      <tbody>{rows.map(([label, ...cells]) => <tr key={label}>
+      <tbody>{rows.map(([label, ...cells]) => <tr key={[label, ...cells].join("~")}>
         <th scope="row">{label}</th>
         {cells.map((cell, index) => <td key={headers[index + 1]}>{cell}</td>)}
       </tr>)}</tbody>
@@ -44,7 +46,38 @@ function AesState({ shifted }: { shifted: boolean }) {
   </table>
 }
 
+const blockPicture = [
+  '00000000',
+  '00111100',
+  '01000010',
+  '01011010',
+  '01011010',
+  '01000010',
+  '00111100',
+  '00000000',
+]
+
+function BlockPicture({ encrypted }: { encrypted: boolean }) {
+  const caption = encrypted ? 'ECB 암호문 블록' : '평문 블록'
+  return <figure className="block-picture">
+    <figcaption>{caption}</figcaption>
+    <div className="block-picture-grid" role="img" aria-label={encrypted
+      ? '값은 A와 B로 바뀌었지만 가운데 윤곽 모양이 평문과 같습니다.'
+      : '같은 값 1이 가운데 윤곽을 만들고, 값 0이 바깥을 채웁니다.'}>
+      {blockPicture.flatMap((row, rowIndex) => [...row].map((value, column) => <span
+        key={`${rowIndex}-${column}`} data-value={value} data-encrypted={encrypted} aria-hidden="true"
+      >{encrypted ? (value === '0' ? 'A' : 'B') : value}</span>))}
+    </div>
+  </figure>
+}
+
 export const chapterFigures: Readonly<Record<string, ReactNode>> = {
+  'gcm-practice': <GcmPractice />,
+  'xor-practice': <XorPractice />,
+  'ecb-pattern': <Figure caption="그림 2. ECB에서는 값이 바뀌어도 블록의 윤곽이 남습니다">
+    <div className="chapter-split"><BlockPicture encrypted={false} /><BlockPicture encrypted /></div>
+    <p>한 칸은 블록 하나입니다. 그림에서 A와 B는 암호문 블록을 구별하기 위한 이름입니다.</p>
+  </Figure>,
   'feistel-spn': <Figure caption="그림 1. Feistel과 SPN에서 한 라운드가 처리하는 범위">
     <div className="chapter-split">
       <div><h3>Feistel</h3><Flow steps={['입력을 왼쪽 L과 오른쪽 R로 분할', 'R과 라운드 키로 F 계산', '새 왼쪽 = R · 새 오른쪽 = L ⊕ F(R, K)']} /></div>

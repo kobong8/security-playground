@@ -105,3 +105,11 @@ Windows 실환경, 화면 낭독기를 포함한 수동 접근성 시험, 실제
 - Playground 10개, Cyber Mission 10개, Toolkit 8개 및 가상 사고 사례에 관찰 절차와 예제를 펼쳐 볼 수 있는 안내를 추가했다. 공식 자료를 다루는 사고 사례 5개는 기존 사건 기록에 조사 도식과 가상 적용 예제를 추가했다.
 - 콘텐츠 70개 검증, 린트, 타입 검사, 단위 테스트 17개, 빌드, Chromium E2E 10개가 통과했다. 별도 브라우저 점검으로 공개 상세 페이지 70개의 본문 도표 또는 활동 안내와 360px 화면의 페이지 폭을 확인했다.
 - `npm run dev` 실행 후 Academy의 `/security-playground/#/academy/n02`, `/security-playground/#/academy/w06` 또는 미션의 `/security-playground/#/missions/m02`에서 확인할 수 있다.
+
+### 보안 입문 과정과 암호 실습 개편
+
+- 홈 학습 시작, Academy 그룹 목록, 단원 사이 이동을 CIA부터 시작하는 공통 순서로 맞췄다. Feistel/SPN과 DES/3DES는 심화 과정에 배치했다.
+- AI 입력과 도구 신뢰 경계 단원을 삭제했다. 기존 진도나 내보내기 파일에 해당 ID가 있으면 그 항목만 제거하고 다른 진도와 북마크는 복원한다.
+- CIA의 세 목표를 분리해서 설명하고 인증·인가, 데이터 표현, 네트워크 계층, HTTP 세션의 입문 설명을 확장했다.
+- XOR의 자리별 입력과 계산, 일회용 패드의 역사와 완전 비밀성, ECB의 블록 윤곽 노출, GCM의 암호문·태그·AAD 검증을 단원에 추가했다.
+- 브라우저에서 `npm run dev` 후 `/security-playground/#/academy/f01`로 시작한다. 암호 예제는 `#/academy/c02`, `#/academy/c06`, `#/academy/c07`에서 확인한다.
