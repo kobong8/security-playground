@@ -181,3 +181,4 @@ progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress
 .hash-pair{margin-top:16px}
 .hash-pair code{display:block;margin:4px 0 10px;overflow-wrap:anywhere;letter-spacing:.035em}
 .hash-pair code span[data-changed=true]{background:var(--active);font-weight:750;text-decoration:underline}
+.des-compatibility{container-type:inline-size}

@@ -1,5 +1,16 @@
 export const foundationEntries = [
   {
+    id: 'L11', title: 'DES·3DES와 ATM 호환성',
+    summary: '키를 바꾸며 EDE의 상쇄를 관찰하고 가상 은행의 기존 ATM과 교체된 ATM을 비교합니다.',
+    section: 'playground', tags: ['암호학', '교육 모형', '레거시 호환성'],
+    sources: [
+      { title: 'NIST FIPS 46-3 · 폐지된 역사 자료', url: 'https://csrc.nist.gov/pubs/fips/46-3/final', version: '1999', accessed: '2026-12-10' },
+      { title: 'NIST SP 800-67 Rev. 2 · 철회된 역사 자료', url: 'https://csrc.nist.gov/pubs/sp/800/67/r2/final', version: '2017', accessed: '2026-12-10' },
+    ],
+    related: ['C04', 'L02'], status: 'published',
+  },
+
+  {
     "id": "L01",
     "title": "XOR 왕복",
     "summary": "비트 스위치로 원하는 결과를 만든 뒤 같은 마스크로 복원합니다.",
