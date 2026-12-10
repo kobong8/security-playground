@@ -3,7 +3,7 @@ import { parse } from 'yaml'
 
 const directory = new URL('../content/', import.meta.url)
 const result: unknown[] = []
-for (const section of ['academy', 'missions', 'incidents'] as const) {
+for (const section of ['academy', 'incidents', 'toolkit'] as const) {
   const folder = new URL(section + '/', directory)
   for (const name of (await readdir(folder)).sort()) {
     if (!name.endsWith('.md') && !name.endsWith('.json')) continue

@@ -14,7 +14,6 @@ it('checks network model boundaries and denies invalid transitions', () => {
 })
 
 import { cookieDecision, firewallDecision, objectDecision, spn } from '../../src/engines/models'
-import { controls, regressMission, type PolicyMission } from '../../src/engines/missionPolicy'
 
 it('changes the toy SPN state and evaluates first-match and default-deny policies',()=>{
  expect(spn(4,9,60)).toEqual({mixed:117,substituted:143,output:179})
@@ -30,13 +29,4 @@ it('keeps modeled cookie attributes and object authorization separate',()=>{
  expect(cookieDecision('None',false,true,false)).toBe(false)
  expect(objectDecision('auditor','other',false)).toBe(false)
  expect(objectDecision('auditor','other',true)).toBe(true)
-})
-it('requires both controls for each policy fixture',()=>{
- for(const id of Object.keys(controls) as PolicyMission[]) {
-  const all=controls[id].map(()=>true)
-  for (const i of all.keys()) {
-    expect(regressMission(id,all.map((_,index)=>index!==i)).every(row=>row.passed)).toBe(false)
-  }
-  expect(regressMission(id,all).every(row=>row.passed)).toBe(true)
- }
 })

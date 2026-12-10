@@ -1,3 +1,4 @@
+import { PacketSample } from './PacketLab'
 import { GcmPractice } from './GcmPractice'
 import { XorPractice } from './XorPractice'
 import type { ReactNode } from 'react'
@@ -72,6 +73,7 @@ function BlockPicture({ encrypted }: { encrypted: boolean }) {
 }
 
 export const chapterFigures: Readonly<Record<string, ReactNode>> = {
+  'packet-sample': <PacketSample />,
   'gcm-practice': <GcmPractice />,
   'xor-practice': <XorPractice />,
   'ecb-pattern': <Figure caption="그림 2. ECB에서는 값이 바뀌어도 블록의 윤곽이 남습니다">

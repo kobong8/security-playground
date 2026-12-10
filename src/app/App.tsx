@@ -1,3 +1,5 @@
+import { TcpLab } from '../features/PacketLab'
+import { QueueLab } from '../features/QueueLab'
 import { curriculum, orderedLessons } from '../content/curriculum'
 import { ActivityGuide } from '../features/ActivityGuide'
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -7,12 +9,11 @@ import { tools } from '../content/practice'
 import { Glossary, TermCard, ThemePicker } from '../features/Glossary'
 import { searchTerms } from '../content/glossary'
 import { ToolScreen } from '../features/Practice'
-import { defensiveMissions } from '../content/defense'
-import { DefenseLab, DefenseMission } from '../features/Defense'
+import { DefenseLab } from '../features/Defense'
 import { miniLabs } from '../content/foundations'
 import { FoundationLab } from '../features/Foundations'
-import { Detail, Incident, Lab, Mission, Toolkit } from '../features/screens'
-import { complete, emptyProgress, mergeProgress, toggleBookmark, progressSchema, readProgress, writeProgress, xp, type Progress } from '../storage/progress'
+import { Detail, Incident, Lab, Toolkit } from '../features/screens'
+import { complete, emptyProgress, mergeProgress, toggleBookmark, progressSchema, readProgress, writeProgress, type Progress } from '../storage/progress'
 
 const DocumentScreen = lazy(() => import('../features/DocumentScreen').then(module => ({ default: module.DocumentScreen })))
 
@@ -20,12 +21,11 @@ const menu = [
   ['/', 'Overview', '둘러보기', '◈'],
   ['/academy', 'Academy', '학습', '▤'],
   ['/playground', 'Playground', '실험', '◇'],
-  ['/missions', 'Cyber Mission', '미션', '◎'],
   ['/incidents', 'Incident Archive', '사고 분석', '▧'],
   ['/toolkit', 'Security Toolkit', '도구', '⌘'],
   ['/progress', 'My Progress', '내 진도', '◔'],
 ] as const
-const countable = catalog.filter(item => ['academy', 'playground', 'missions'].includes(item.section))
+const countable = catalog.filter(item => ['academy', 'playground'].includes(item.section))
 const progressCategories = [...new Set(countable.map(categoryOf))].map(label=>({
   label, entries: countable.filter(item=>categoryOf(item)===label),
 }))
@@ -74,9 +74,9 @@ function ProgressScreen({ progress, save }: { progress: Progress; save: (value: 
     const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'security-playground-progress.json'; anchor.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
-  return <><header className="detail-heading"><span className="eyebrow">My Progress</span><h1>내 진도</h1><p>이 브라우저에 기록된 학습, 실험, 미션 완료 상태입니다.</p></header>
+  return <><header className="detail-heading"><span className="eyebrow">My Progress</span><h1>내 진도</h1><p>이 브라우저에 기록된 학습과 실험 완료 상태입니다.</p></header>
     <div className="stats"><section className="panel"><h2>완료한 활동</h2><strong>{progress.completed.length}/{countable.length}</strong></section>
-      <section className="panel"><h2>획득 XP</h2><strong>{xp(progress)}</strong></section></div>
+      <section className="panel"><h2>저장한 항목</h2><strong>{progress.bookmarks.length}개</strong></section></div>
     <section className="panel"><h2>분야별 진도</h2><ul className="records">{progressCategories.map(({label,entries})=><li key={label}>
       <span>{label}</span><span>{entries.filter(item=>progress.completed.includes(item.id)).length}/{entries.length}</span>
     </li>)}</ul></section>
@@ -94,7 +94,7 @@ function ProgressScreen({ progress, save }: { progress: Progress; save: (value: 
           setCandidate(progressSchema.parse(JSON.parse(await file.text()))); setNotice('가져올 기록을 확인하세요.')
         } catch { setNotice('진도 파일 형식 또는 크기가 올바르지 않습니다.') }
       }}/></label><button className="secondary" onClick={() => setClear(true)}>전체 삭제</button></div>
-      {candidate && <div className="confirm"><p>완료 기록 {candidate.completed.length}개 · {xp(candidate)} XP</p><div className="actions">
+      {candidate && <div className="confirm"><p>완료 기록 {candidate.completed.length}개</p><div className="actions">
         <button onClick={() => { save(candidate); setCandidate(undefined); setNotice('기록을 교체했습니다.') }}>기록 교체</button>
         <button onClick={() => { save(mergeProgress(progress, candidate)); setCandidate(undefined); setNotice('기록을 병합했습니다.') }}>기록 병합</button>
         <button className="secondary" onClick={() => setCandidate(undefined)}>취소</button></div></div>}
@@ -151,7 +151,6 @@ export function App() {
     text.toLowerCase().includes(query.trim().toLowerCase()))) : []
   const terms = searchTerms(query)
   const tool = tools.find(item => item[0] === entry?.id)
-  const defenseMission = defensiveMissions.find(item => item[0] === entry?.id)
   const lab = miniLabs.find(item => item[0] === entry?.id)
   const onComplete = () => { if (entry) save(complete(progress, entry.id)) }
   return <div className="layout" onKeyDown={event => {
@@ -175,7 +174,7 @@ export function App() {
           <Link to="/glossary" onClick={navigate}>전체 용어 사전 열기</Link>
         </div>}</div>
       <ThemePicker/>
-      <Link to="/progress" className="xp" onClick={navigate}>{xp(progress)} XP</Link>
+      <Link to="/progress" className="xp" onClick={navigate}>내 진도</Link>
     </header>
     {drawer && <button className="backdrop" onClick={() => { setDrawer(false); toggle.current?.focus() }} aria-label="메뉴 닫기"/>}
     <aside id="navigation" className={drawer ? 'nav open' : 'nav'}><nav aria-label="주 메뉴">{menu.map(([url, name, label, icon]) => <NavLink key={url} to={url} end={url === '/'} onClick={navigate}>
@@ -192,7 +191,7 @@ export function App() {
             {bookmarkSave?.id===entry.id && <small role="status">{{saving:'북마크 저장 중…',saved:'북마크를 저장했습니다.',removed:'북마크를 삭제했습니다.',temporary:'이 탭에만 북마크를 적용했습니다.'}[bookmarkSave.state]}</small>}
           </div>
           <ActivityGuide id={entry.id} />
-          {defenseMission ? <DefenseMission item={defenseMission} entry={entry} done={onComplete}/> : entry.template==='login' ? <Mission entry={entry} onComplete={onComplete}/> : entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
+          {entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : entry.id === 'L05' ? <TcpLab done={onComplete}/> : entry.id === 'L08' ? <QueueLab done={onComplete}/> : lab ? <FoundationLab item={lab} done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
         </Detail>{entry.section==='academy' && <LessonNavigation entry={entry}/>}</article> : section ? <><header className="detail-heading"><span className="eyebrow">{section[1]}</span><h1>{section[2]}</h1></header>
           <CatalogList key={path} path={path} progress={progress}/></> :
@@ -229,7 +228,13 @@ function CatalogList({path,progress}:{path:string;progress:Progress}) {
         <div className="section-head"><h2>{group.title}</h2></div>
         <div className="cards">{groupLessons.map(item => <Card key={item.id} item={item} progress={progress} />)}</div>
       </section>
-    }) : <div className="cards">{visible.map(item => <Card key={item.id} item={item} progress={progress} />)}</div>}
+    }) : path === '/toolkit' ? [
+      ['실무 도구 가이드', true], ['브라우저에서 바로 쓰는 도구', false],
+    ].map(([title, guide]) => <section key={String(title)}>
+      <div className="section-head"><h2>{title}</h2></div>
+      <div className="cards">{visible.filter(item => Boolean(item.external) === guide)
+        .map(item => <Card key={item.id} item={item} progress={progress} />)}</div>
+    </section>) : <div className="cards">{visible.map(item => <Card key={item.id} item={item} progress={progress} />)}</div>}
   </>
 }
 

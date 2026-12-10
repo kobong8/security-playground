@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { controls, regressMission, type PolicyMission } from "../engines/missionPolicy"
-import { cookieDecision, firewallDecision, objectDecision, spn } from '../engines/models'
+import { cookieDecision, firewallDecision, spn } from '../engines/models'
 
 export function SpnComparison({value}:{value:number}) {
   const result = spn(value,9,60)
@@ -54,37 +53,4 @@ export function WebPolicyDetails({onObserved}:{onObserved:()=>void}) {
     }}>요청 모형 초기화</button></div>
     {observed&&<p role="status">응답 읽기 {sameOrigin||cors?'허용':'제한'} · Secure 쿠키 {cookieDecision(sameSite,firstParty,topLevel,https)?'포함':'제외'}</p>}
   </section>
-}
-
-export function AccessRegression({onRun}:{onRun:(passed:boolean)=>void}) {
-  const [auditor,setAuditor] = useState(false)
-  const [tested,setTested] = useState(false)
-  const rows = [
-    {label:'소유자 → 자기 자료',actual:objectDecision('owner','own',auditor),expected:true},
-    {label:'일반 구성원 → 다른 자료',actual:objectDecision('member','other',auditor),expected:false},
-    {label:'업무가 승인된 감사 역할 → 감사 대상 자료',actual:objectDecision('auditor','other',auditor),expected:true},
-  ]
-  return <div className="confirm"><h3>객체 정책 편집</h3>
-    <label className="option"><input type="checkbox" checked={auditor} onChange={event=>{setAuditor(event.target.checked);setTested(false);onRun(false)}}/> 승인된 감사 역할에 읽기 허용</label>
-    <button onClick={()=>{setTested(true);onRun(rows.every(row=>row.actual===row.expected))}}>가상 권한 회귀 검증</button>
-    {tested&&<div className="table-scroll"><table><thead><tr><th>시나리오</th><th>기대</th><th>결과</th></tr></thead>
-      <tbody>{rows.map(row=><tr key={row.label}><th>{row.label}</th><td>{row.expected?'허용':'거부'}</td><td>{row.actual?'허용':'거부'} · {row.actual===row.expected?'통과':'실패'}</td></tr>)}</tbody></table></div>}
-  </div>
-}
-
-export function MissionRegression({id,onRun}:{id:PolicyMission;onRun:(passed:boolean)=>void}) {
-  const [selected,setSelected]=useState(()=>controls[id].map(()=>false))
-  const [rows,setRows]=useState<ReturnType<typeof regressMission>>([])
-  return <div className="confirm"><h3>가상 정책 편집</h3>
-    {controls[id].map((label,index)=><label className="option" key={label}>
-      <input type="checkbox" checked={selected[index]} onChange={event=>{
-        setSelected(selected.map((value,i)=>i===index?event.target.checked:value));setRows([]);onRun(false)
-      }}/> {label}</label>)}
-    <button onClick={()=>{
-      const results=regressMission(id,selected)
-      setRows(results);onRun(results.every(result=>result.passed))
-    }}>가상 정책 회귀 검증</button>
-    {rows.length>0&&<div className="table-scroll"><table><thead><tr><th>검증 항목</th><th>기대</th><th>실제</th></tr></thead>
-      <tbody>{rows.map(row=><tr key={row.name}><th>{row.name}</th><td>{row.expected}</td><td>{row.actual} · {row.passed?'통과':'실패'}</td></tr>)}</tbody></table></div>}
-  </div>
 }

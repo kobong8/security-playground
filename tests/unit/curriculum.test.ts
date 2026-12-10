@@ -17,7 +17,7 @@ describe('beginner curriculum', () => {
 
   it('drops the removed lesson while restoring other progress and bookmarks', () => {
     expect(progressSchema.parse({
-      schemaVersion: 1, completed: ['F01', 'A01'], bookmarks: ['A01', 'C02'],
+      schemaVersion: 1, completed: ['F01', 'A01', 'M03'], bookmarks: ['A01', 'C02', 'M10'],
     })).toEqual({ schemaVersion: 1, completed: ['F01'], bookmarks: ['C02'] })
   })
 })

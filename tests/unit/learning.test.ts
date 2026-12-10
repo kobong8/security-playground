@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { base64, blockModel, checkCbcVector, compareGcm } from '../../src/engines/learning'
 import { rawCatalog, validateCatalog } from '../../src/content/catalog'
-import { complete, emptyProgress, progressSchema, xp } from '../../src/storage/progress'
+import { complete, emptyProgress, progressSchema } from '../../src/storage/progress'
 
 describe('Phase 1', () => {
   it('distinguishes independent blocks and IV chaining', () => {
@@ -23,10 +23,9 @@ describe('Phase 1', () => {
     expect(() => validateCatalog([...rawCatalog, rawCatalog[0]])).toThrow()
     expect(() => validateCatalog(rawCatalog.map(item => item.id === 'L03' ? { ...item, status: 'draft' } : item))).toThrow()
   })
-  it('awards XP once and rejects arbitrary imported data', () => {
-    const record = complete(emptyProgress, 'M02')
-    expect(complete(record, 'M02').completed).toEqual(['M02'])
-    expect(xp(record)).toBe(150)
+  it('records completion once and rejects arbitrary imported data', () => {
+    const record = complete(emptyProgress, 'F01')
+    expect(complete(record, 'F01').completed).toEqual(['F01'])
     expect(progressSchema.safeParse({ schemaVersion: 1, completed: [], secret: 'private' }).success).toBe(false)
     expect(progressSchema.safeParse({ schemaVersion: 1, completed: ['T01'] }).success).toBe(false)
   })

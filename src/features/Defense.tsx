@@ -1,10 +1,6 @@
-import { MissionSteps } from './LearningVisuals'
 import { objectDecision } from '../engines/models'
 import { useState } from 'react'
-import type { Entry } from '../content/catalog'
-import { Link } from 'react-router-dom'
-import { defensiveMissions } from '../content/defense'
-import { AccessRegression, MissionRegression, WebPolicyDetails } from './ModelDetails'
+import { WebPolicyDetails } from './ModelDetails'
 
 export function DefenseLab({id,done}:{id:string;done:()=>void}) {
  const [value,setValue]=useState('self')
@@ -40,30 +36,4 @@ export function DefenseLab({id,done}:{id:string;done:()=>void}) {
  }}>정책 판정</button><button className="secondary" onClick={()=>{setValue('self');setResult('');setObject('own');setAudit(false);setAccessTrials({allowed:false,denied:false});setOutputObserved(false);setRequestObserved(false)}}>초기화</button></div>
  <p role="status">{result}</p></section>
  {web && <WebPolicyDetails onObserved={()=>{setRequestObserved(true);if(outputObserved)done()}}/>}</>
-}
-export function DefenseMission({item,entry,done}:{item:typeof defensiveMissions[number];entry:Entry;done:()=>void}) {
- const [step,setStep]=useState(0)
- const [verified,setVerified]=useState(false)
- const [message,setMessage]=useState('')
- const [hint,setHint]=useState(false)
- const [,,role,,,control,alternative,verification]=item
- const {title,points,body:evidence}=entry
- function choose(correct:boolean) {
-  if(!correct){setMessage('증거와 업무 요구를 함께 고려해 다시 선택하세요.');return}
-  setMessage(step===0?'보호 조치를 선택했습니다. 검증 기준을 고르세요.':'정답입니다. 정상 업무와 정책의 효과를 함께 관찰하세요.')
-  if(step===1)done()
-  setStep(step+1)
- }
- return <section className="panel"><h2>{role} 브리핑</h2><p>Kobong Corporation의 합성 시나리오입니다.</p>
- {entry.objectives&&<ul>{entry.objectives.map(objective=><li key={objective}>{objective}</li>)}</ul>}
- <MissionSteps step={step}/><div className="confirm"><strong>증거</strong><p>{evidence}</p></div>
- {step<2?<><h2>{step===0?'개선 조치':'재검증'}</h2><div className="actions">
- <button onClick={()=>choose(step===0)}>{step===0?control:'화면이 열리는 것만 확인한다'}</button>
- <button disabled={step===1 && !verified} onClick={()=>choose(step===1)}>{step===0?alternative:verification}</button>
- <button className="secondary" aria-expanded={hint} onClick={()=>setHint(!hint)}>힌트</button></div>
- {step===1 && (item[0]==='M03' ? <AccessRegression onRun={setVerified}/> : <MissionRegression id={item[0]} onRun={setVerified}/>)}
- {hint&&<p>보호 조치가 업무를 유지하면서 문제가 반복되지 않는지 확인하세요.</p>}</>:<>
- <h2>{title} 완료</h2><p>최초 완료 {points} XP</p><p>{control}. 완료 전 확인 기준은 다음과 같습니다. {verification}.</p>
- <div className="actions"><Link className="button" to="/progress">진도 확인</Link><button className="secondary" onClick={()=>{setStep(0);setMessage('');setHint(false);setVerified(false)}}>다시 풀기</button></div></>}
- <p role="status">{message}</p></section>
 }

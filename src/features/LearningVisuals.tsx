@@ -41,12 +41,6 @@ export function BlockStrip({mode,step,rows}:{mode:'ECB'|'CBC';step:number;rows:r
   </figure>
 }
 
-export function MissionSteps({step,login=false}:{step:number;login?:boolean}) {
-  const labels=login?['가설','추가 증거','보호 조치','복구 검증']:['증거와 조치','정책 회귀 검증']
-  return <ol className="model-steps" aria-label="미션 진행 단계">{labels.map((label,i)=><li key={label} data-state={step===i?'active':undefined}
-    aria-current={step===i?'step':undefined}><strong>{label}</strong><small>{step>i?'완료':step===i?'진행 중':'대기'}</small></li>)}</ol>
-}
-
 export function QueueChart({processed,waiting,refused}:{processed:number;waiting:number;refused:number}) {
   const data=[['처리',processed],['대기',waiting],['제한',refused]] as const
   const max=Math.max(processed,waiting,refused,1)

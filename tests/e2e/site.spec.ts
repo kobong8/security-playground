@@ -6,8 +6,8 @@ test('main menus, detail reload, keyboard and responsive screenshots', async ({ 
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
   await page.goto('./')
   const nav = page.getByRole('navigation', { name: '주 메뉴' })
-  await expect(nav.getByRole('link')).toHaveCount(8)
-  for (const name of ['Academy', 'Playground', 'Cyber Mission', 'Incident Archive', 'Security Toolkit', 'My Progress', 'Overview']) {
+  await expect(nav.getByRole('link')).toHaveCount(7)
+  for (const name of ['Academy', 'Playground', 'Incident Archive', 'Security Toolkit', 'My Progress', 'Overview']) {
     await nav.getByRole('link', { name: new RegExp(name) }).click()
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   }
@@ -36,7 +36,7 @@ test('main menus, detail reload, keyboard and responsive screenshots', async ({ 
   }
 })
 
-test('lesson, lab, mission and XP persistence', async ({ page }) => {
+test('lesson and lab completion persists', async ({ page }) => {
   await page.goto('./#/academy/c06')
   await page.getByRole('radio', { name: '암호문 블록이 같다' }).check()
   await page.getByRole('radio', { name: '초기화 벡터(IV)', exact: true }).check()
@@ -51,22 +51,11 @@ test('lesson, lab, mission and XP persistence', async ({ page }) => {
   }
   await page.getByRole('radio', { name: 'CBC', exact: true }).check()
   await page.getByRole('button', { name: '관찰 확인' }).click()
-  for (let retry = 0; retry < 2; retry++) {
-    await page.goto('./#/missions/m02')
-    const reset = page.getByRole('button', { name: '다시 풀기' })
-    if (await reset.isVisible()) await reset.click()
-    for (const [i, answer] of [0, 1, 2, 0].entries()) {
-      await page.getByRole('radio').nth(answer).check()
-      await page.getByRole('button', { name: '결정 제출' }).click()
-      await page.getByRole('button', { name: i === 3 ? '미션 완료' : '다음 결정' }).click()
-    }
-    await expect(page.getByRole('link', { name: '150 XP' })).toBeVisible()
-    await page.getByRole('link', { name: '진도 확인' }).click()
-  }
+  await expect(page.getByText(/정답입니다. CBC는/)).toBeVisible()
+  await page.goto('./#/progress')
+  await expect(page.getByText(/^2\/\d+$/)).toHaveCount(2)
   await page.reload()
-  await expect(page.getByRole('heading', { name: '내 진도' })).toBeVisible()
-  await expect(page.getByText(/^3\/\d+$/)).toHaveCount(2)
-  await expect(page.getByRole('link', { name: '150 XP' })).toBeVisible()
+  await expect(page.getByText(/^2\/\d+$/)).toHaveCount(2)
 })
 
 test('Base64 tool errors, round trip, copy and no input persistence', async ({ page, context, browserName }) => {
@@ -106,25 +95,15 @@ test('Base64 tool errors, round trip, copy and no input persistence', async ({ p
     }) }))).toEqual({ local: 0, session: 0, records: 0 })
 })
 
-test('defensive approval model and new mission require positive regression verification', async ({page})=>{
+test('object authorization experiment checks both allowed and denied access', async ({ page }) => {
   await page.goto('./#/playground/l10')
   await page.getByLabel('요청자').selectOption('other')
-  await page.getByRole('button',{name:'정책 판정'}).click()
+  await page.getByRole('button', { name: '정책 판정' }).click()
   await expect(page.getByText('거부: 객체 소유권이 일치하지 않습니다.')).toBeVisible()
-  await page.goto('./#/missions/m03')
-  await page.getByRole('button',{name:/대상 객체 소유권/}).click()
-  await page.getByRole('button',{name:/화면이 열리는 것만/}).click()
-  await expect(page.getByRole('link',{name:'0 XP'})).toBeVisible()
-  await page.getByRole('checkbox',{name:'승인된 감사 역할에 읽기 허용'}).check()
-  await page.getByRole('button',{name:'가상 권한 회귀 검증'}).click()
-  await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
-  await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
-  await page.getByRole('button',{name:'다시 풀기'}).click()
-  await page.getByRole('button',{name:/대상 객체 소유권/}).click()
-  await page.getByRole('checkbox',{name:'승인된 감사 역할에 읽기 허용'}).check()
-  await page.getByRole('button',{name:'가상 권한 회귀 검증'}).click()
-  await page.getByRole('button',{name:/소유자 허용과 무관한 사용자 거부/}).click()
-  await expect(page.getByRole('link',{name:'250 XP'})).toBeVisible()
+  await page.getByLabel('요청자').selectOption('self')
+  await page.getByRole('button', { name: '정책 판정' }).click()
+  await expect(page.getByText('승인: 객체 접근 정책을 통과했습니다.')).toBeVisible()
+  await expect(page.getByText('완료', { exact: true })).toBeVisible()
 })
 
 test('markdown lesson search, Academy filters and bookmark persistence',async({page})=>{
@@ -167,7 +146,7 @@ test('cookie checks, timeline filter and report export remain local',async({page
 
 test('representative routes have no automated WCAG A/AA violations',async({page})=>{
  const {default:AxeBuilder}=await import('@axe-core/playwright')
- for(const route of ['#/','#/academy/f04','#/playground/l09','#/missions/m03','#/incidents/i03','#/toolkit/t07','#/progress']){
+ for(const route of ['#/','#/academy/f04','#/playground/l09','#/playground/l10','#/incidents/i03','#/toolkit/t07','#/progress']){
   await page.goto('./'+route)
   await expect(page.getByRole('heading',{level:1})).toBeVisible()
   const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
@@ -175,8 +154,8 @@ test('representative routes have no automated WCAG A/AA violations',async({page}
  }
 })
 
-test('global glossary, persistent dark theme and live mission visualization', async ({page},info)=>{
-  await page.goto('./#/missions/m02')
+test('global glossary, persistent dark theme and interactive incident visualization', async ({page},info)=>{
+  await page.goto('./#/incidents/i01')
   await expect(page.getByRole('img',{name:/합성 로그 발생 수/})).toBeVisible()
   await page.getByRole('button',{name:'09:04 · 1건'}).focus()
   await page.keyboard.press('Enter')
@@ -200,7 +179,7 @@ test('global glossary, persistent dark theme and live mission visualization', as
   await expect(page.getByText('One-Time Pad',{exact:true})).toBeVisible()
   await page.screenshot({path:info.outputPath('glossary-dark-360.png')})
   const {default:AxeBuilder}=await import('@axe-core/playwright')
-  for (const route of ['#/glossary','#/','#/playground/l03','#/missions/m02']){
+  for (const route of ['#/glossary','#/','#/playground/l03','#/incidents/i01']){
     await page.goto('./'+route)
     await expect(page.getByRole('heading',{level:1})).toBeVisible()
     const results=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()
@@ -238,7 +217,7 @@ test('textbook diagrams, comparison tables and activity instructions render on n
 
   for (const [route, step] of [
     ['playground/l08', '평소 처리량 확인'],
-    ['missions/m02', '이벤트 시간을 정렬'],
+    ['incidents/i01', '타임라인에서 관찰 추출'],
     ['toolkit/t04', 'IPv4 주소와 접두사 입력'],
   ]) {
     await page.goto(`./#/${route}`)
@@ -300,4 +279,40 @@ test('glossary index opens shareable letters and distinguishes identical abbrevi
   await page.getByRole('searchbox', { name: '용어 검색', exact: true }).fill('초기화 벡터')
   await expect(page.getByRole('link', { name: 'IV 초기화 벡터' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('tool cards open tutorials and packet and queue labs show decisions over time', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 850 })
+  await page.goto('./#/toolkit')
+  await page.getByRole('link', { name: /Wireshark로 패킷 읽기/ }).click()
+  await expect(page.getByRole('heading', { name: 'Wireshark로 패킷 읽기' })).toBeVisible()
+  await page.getByLabel('프로토콜 표시 필터').selectOption('TCP')
+  await expect(page.getByText('6개 중 3개 표시')).toBeVisible()
+  await page.getByRole('button', { name: /SYN-ACK/ }).click()
+  await expect(page.getByText(/서버 순서 번호는 400/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+
+  await page.goto('./#/playground/l05')
+  await page.getByRole('checkbox', { name: '첫 SYN-ACK 유실' }).check()
+  await page.getByRole('button', { name: 'SYN 보내기', exact: true }).click()
+  await page.getByRole('button', { name: 'SYN-ACK 보내기', exact: true }).click()
+  await expect(page.getByText('연결 상태 · 서버 응답 대기')).toBeVisible()
+  await page.getByRole('button', { name: 'SYN-ACK 재전송' }).click()
+  await page.getByRole('button', { name: 'ACK 보내기', exact: true }).click()
+  await expect(page.getByText('연결 상태 · 연결 성립')).toBeVisible()
+
+  await page.goto('./#/playground/l08')
+  const advance = page.getByRole('button', { name: '한 구간 진행' })
+  await advance.click()
+  await advance.click()
+  await expect(page.getByText('2구간 · 처리 5건 · 대기 4건 · 거부 4건')).toBeVisible()
+  await page.getByRole('slider', { name: /새 요청 수/ }).fill('0')
+  await advance.click()
+  await expect(page.getByText('3구간 · 처리 4건 · 대기 0건 · 거부 0건')).toBeVisible()
+
+  await page.goto('./#/incidents')
+  await page.getByRole('link', { name: /CrowdStrike Falcon 업데이트 장애/ }).click()
+  await expect(page.getByRole('table', { name: /시점별로 분리할 사건/ })).toBeVisible()
+  await page.goto('./#/missions/m02')
+  await expect(page.getByRole('heading', { name: '페이지를 찾을 수 없습니다' })).toBeVisible()
 })

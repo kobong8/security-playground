@@ -119,3 +119,11 @@ Windows 실환경, 화면 낭독기를 포함한 수동 접근성 시험, 실제
 - 주 메뉴의 용어 사전에서 한글 초성 또는 영문 A–Z·숫자 색인을 선택할 수 있다. 영문은 약자가 있으면 약자를 기준으로 묶으며, 약자가 없는 경우 풀네임을 사용한다.
 - 색인과 개별 용어 주소는 새로고침과 직접 접근을 지원한다. 기존 약자·풀네임·한국어 이름·뜻 검색과 관련 학습 링크도 제공한다.
 - `npm run dev` 후 `/security-playground/#/glossary`에서 확인할 수 있다.
+
+### 실험과 실무 도구 가이드 확장
+
+- Cyber Mission 메뉴, 상세 화면, 정책 채점 및 XP를 삭제했다. 저장된 미션 ID는 진도와 북마크를 읽을 때 제외하며 학습·실험 기록은 계속 읽을 수 있다.
+- TCP 실험에는 패킷 보내기, 응답 유실과 재전송, 합성 패킷의 필드 조회를 추가했다. 가용성 실험에는 구간별 누적 대기열, 처리 한도 조정, 포화와 복구 이력을 추가했다.
+- Security Toolkit에서 실무 도구 가이드와 브라우저 도구를 구분한다. Fortify, Trivy, Wireshark, GitHub Secret Scanning 카드가 각 안내 페이지를 열며, Wireshark 안내에서 합성 캡처의 표시 필터를 조작할 수 있다.
+- 사고 기록에 Colonial Pipeline, CrowdStrike Falcon 업데이트 장애, Volt Typhoon 공동 권고, Codecov Bash Uploader를 추가했다. 공개 자료로 확인한 내용과 학습용 적용 예제를 구분했다.
+- `npm run dev` 후 `#/playground/l05`, `#/playground/l08`, `#/toolkit`, `#/incidents`에서 확인할 수 있다.

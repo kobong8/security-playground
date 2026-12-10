@@ -2,7 +2,7 @@
 
 **Learn Security by Doing.** 직접 경험하며 배우는 정보보안.
 
-한국어 정보보안 학습 사이트의 Phase 1 템플릿입니다. CBC 학습·실험, 가상 인증 로그 미션, Base64 도구와 브라우저 로컬 진도를 확인할 수 있습니다.
+한국어 정보보안 학습 사이트입니다. 보안 입문 단원, 브라우저 실험, 사고 분석, 실무 도구 안내와 로컬 학습 진도를 제공합니다.
 
 ## 로컬 실행
 
@@ -15,7 +15,7 @@ npm run dev
 
 Windows PowerShell에서는 `npm.cmd ci`, `npm.cmd run dev` 또는 `install.ps1`, `start.ps1`을 사용합니다. 실행 정책을 변경할 필요가 있으면 대신 `npm.cmd` 명령을 사용하세요.
 
-Vite가 표시한 루프백 주소에서 `/security-playground/#/`를 엽니다. 실험은 `#/playground/l03`, 미션은 `#/missions/m02`에서 직접 열 수 있습니다.
+Vite가 표시한 루프백 주소에서 `/security-playground/#/`를 엽니다. TCP 실험은 `#/playground/l05`, Wireshark 가이드는 `#/toolkit/t11`에서 직접 열 수 있습니다.
 
 ```sh
 npm run lint
@@ -54,7 +54,7 @@ npm run test:e2e
 ## 학습 콘텐츠 추가
 
 - `content/academy/`와 `content/incidents/`에 YAML front matter가 포함된 Markdown을 추가합니다. 예시는 `content/academy/f04.md`와 `content/incidents/i03.md`입니다.
-- `content/missions/`에 JSON 미션을 추가합니다. 문서형 미션은 학습 목표, 합성 브리핑, 3개 이상의 구조화된 검증 질문, XP를 정의합니다. 정책 시뮬레이터는 코드에 등록된 미션 ID에 연결합니다.
+- `content/toolkit/`의 Markdown에 실무 도구의 용도, 안전한 첫 실습과 공식 문서를 작성합니다. 실제 브라우저 도구는 `src/content/practice.ts`에 등록합니다.
 - `npm run validate:content`는 중복 ID, 출처, 공개·초안 상태, 내부 참조와 답안 범위를 검사합니다. 유효한 공개 문서는 개발 서버 시작과 빌드 시 목록·검색에 반영됩니다. Markdown의 원시 HTML과 이미지 로드는 제한됩니다.
 - Chromium E2E에 더해 `PLAYWRIGHT_BROWSER=firefox` 또는 `PLAYWRIGHT_BROWSER=webkit`으로 같은 시나리오를 실행할 수 있습니다. 먼저 해당 브라우저와 운영체제 의존성을 Playwright로 준비합니다.
 
