@@ -132,6 +132,7 @@ export function App() {
   const search = useRef<HTMLInputElement>(null)
   const searchRegion = useRef<HTMLDivElement>(null)
   const [bookmarkSave, setBookmarkSave] = useState<{id:string; state:'saving'|'saved'|'removed'|'temporary'} | null>(null)
+  const [completionSave, setCompletionSave] = useState<{ id: string; state: 'saving' | 'saved' | 'temporary' } | null>(null)
   const main = useRef<HTMLElement>(null)
   useEffect(() => {
     readProgress().then(setProgress).catch(() => setMemoryOnly(true)).finally(() => setLoaded(true))
@@ -169,7 +170,13 @@ export function App() {
   const terms = searchTerms(query)
   const tool = tools.find(item => item[0] === entry?.id)
   const LabScreen = entry && labScreens[entry.id]
-  const onComplete = () => { if (entry) save(complete(progress, entry.id)) }
+  async function onComplete() {
+    if (!entry || progress.completed.includes(entry.id)) return
+    const id = entry.id
+    setCompletionSave({ id, state: 'saving' })
+    const stored = await save(complete(progress, id))
+    setCompletionSave(current => current?.id === id ? { id, state: stored ? 'saved' : 'temporary' } : current)
+  }
   return <div className="layout" onKeyDown={event => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
       event.preventDefault()
@@ -207,6 +214,11 @@ export function App() {
             onClick={()=>{void saveBookmark(entry.id)}}>{progress.bookmarks.includes(entry.id) ? '북마크 해제' : '북마크 추가'}</button>
             {bookmarkSave?.id===entry.id && <small role="status">{{saving:'북마크 저장 중…',saved:'북마크를 저장했습니다.',removed:'북마크를 삭제했습니다.',temporary:'이 탭에만 북마크를 적용했습니다.'}[bookmarkSave.state]}</small>}
           </div>
+          {completionSave?.id === entry.id && <p role="status">{{
+            saving: '완료 기록 저장 중…',
+            saved: '완료 기록을 저장했습니다.',
+            temporary: '이 탭에만 완료 기록을 적용했습니다.',
+          }[completionSave.state]}</p>}
           <ActivityGuide id={entry.id} />
           {entry.external ? <Suspense fallback={<p role="status">콘텐츠를 여는 중입니다.</p>}><DocumentScreen item={entry} done={onComplete}/></Suspense> : tool ? <ToolScreen item={tool}/> : entry.id === 'L09' || entry.id === 'L10' ? <DefenseLab id={entry.id} done={onComplete}/> : LabScreen ? <LabScreen done={onComplete}/> : entry.section === 'playground' ? <Lab onComplete={onComplete}/> :
             entry.section === 'incidents' ? <Incident/> : <Toolkit/>}
