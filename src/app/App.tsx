@@ -1,3 +1,4 @@
+import { DefenseConsole } from '../features/DefenseConsole'
 import { DesCompatibilityLab } from '../features/DesCompatibilityLab'
 import { TcpLab } from '../features/PacketLab'
 import { QueueLab } from '../features/QueueLab'
@@ -17,7 +18,7 @@ import { Detail, Incident, Lab, Toolkit } from '../features/screens'
 import { complete, emptyProgress, mergeProgress, toggleBookmark, progressSchema, readProgress, writeProgress, type Progress } from '../storage/progress'
 
 const labScreens: Partial<Record<string, typeof XorLab>> = {
-  L01: XorLab, L02: RoundLab, L04: HashLab, L05: TcpLab, L06: DnsLab, L07: CertificateLab, L08: QueueLab, L11: DesCompatibilityLab,
+  L01: XorLab, L02: RoundLab, L04: HashLab, L05: TcpLab, L06: DnsLab, L07: CertificateLab, L08: QueueLab, L11: DesCompatibilityLab, L12: DefenseConsole,
 }
 
 const DocumentScreen = lazy(() => import('../features/DocumentScreen').then(module => ({ default: module.DocumentScreen })))

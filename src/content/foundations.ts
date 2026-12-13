@@ -1,5 +1,13 @@
 export const foundationEntries = [
   {
+    id: 'L12', title: '보안관제 콘솔 · 방어 훈련',
+    summary: '합성 로그에서 증거를 찾아 의심 작업을 격리하고 정상 업무가 유지되는지 확인합니다.',
+    section: 'playground', category: '사고 대응', tags: ['방어 훈련', '가상 콘솔'],
+    sources: [{ title: 'NIST SP 800-61 Rev. 3 · Incident Response Recommendations', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final', version: '2025', accessed: '2026-12-13' }],
+    related: ['I02', 'E02', 'I01'], status: 'published',
+  },
+
+  {
     id: 'L11', title: 'DES·3DES와 ATM 호환성',
     summary: '키를 바꾸며 EDE의 상쇄를 관찰하고 가상 은행의 기존 ATM과 교체된 ATM을 비교합니다.',
     section: 'playground', tags: ['암호학', '교육 모형', '레거시 호환성'],

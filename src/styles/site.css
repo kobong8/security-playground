@@ -182,3 +182,23 @@ progress::-webkit-progress-value{background:var(--graph)}progress::-moz-progress
 .hash-pair code{display:block;margin:4px 0 10px;overflow-wrap:anywhere;letter-spacing:.035em}
 .hash-pair code span[data-changed=true]{background:var(--active);font-weight:750;text-decoration:underline}
 .des-compatibility{container-type:inline-size}
+
+.defense-game>.actions{align-items:center;margin-bottom:12px}
+.defense-game>.actions select{margin:4px 0}
+.defense-checklist{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.defense-checklist li{padding:8px 10px;border:1px solid var(--border);border-radius:8px;display:grid}
+.defense-checklist li span{color:var(--muted);font-size:.875rem}
+.defense-console{background:#111c2b;color:#e3f0ff;border:1px solid #405570;border-radius:12px;padding:14px;min-width:0}
+.console-heading{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid #405570}
+.console-heading span{color:#b6c9e3;font-size:.875rem}
+.console-log{height:230px;overflow:auto;padding:10px 2px;scrollbar-color:#7089a6 #111c2b}
+.console-log p{margin:0 0 4px}
+.console-log code{color:#a4ddd6}
+.console-log:focus-visible,.console-input input:focus-visible{outline-color:#a4ddd6}
+.console-log .console-output{white-space:pre-wrap;margin-bottom:14px}
+.console-input>div{display:flex;gap:8px;margin-top:4px}
+.console-input input{min-width:0;flex:1;background:#202f43;color:#fff;border:1px solid #7089a6;border-radius:8px;padding:8px;font-family:monospace}
+.console-input input::placeholder{color:#bacce2}
+.console-status{margin:10px 0}
+.defense-game>.actions>label{min-width:0;max-width:100%}
+.defense-game>.actions select{max-width:100%}

@@ -415,3 +415,48 @@ test('home shows pending content in order and advances after completion', async 
   await expect(incidents.getByRole('link', { name: /WannaCry 대응/ })).toHaveCount(0)
   await expect(tools.getByRole('link', { name: /SHA-256·512 해시/ })).toHaveCount(0)
 })
+
+test('defense console lets learners recover from blocking legitimate work', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('./#/playground')
+  await page.getByRole('link', { name: /보안관제 콘솔/ }).click()
+  const input = page.getByRole('textbox', { name: '명령 입력' })
+  const log = page.getByRole('log', { name: '대응 기록' })
+  async function command(value: string) {
+    await input.fill(value)
+    await input.press('Enter')
+  }
+  await command('contain S17')
+  await expect(log.getByText(/격리 전에 inspect/)).toBeVisible()
+  for (const value of ['logs', 'inspect S17', 'inspect S28', 'preserve', 'contain S17', 'contain S28', 'verify']) await command(value)
+  await expect(log.getByText(/정상 업무가 중단됐습니다/)).toBeVisible()
+  await command('report')
+  await expect(log.getByText(/재검증|마쳐야 보고/)).toBeVisible()
+  for (const value of ['restore S28', 'verify', 'report']) await command(value)
+  await expect(log.getByText(/대응 완료/)).toBeVisible()
+  await expect(page.getByText('완료 기록을 저장했습니다.', { exact: true })).toBeVisible()
+  await page.getByLabel('사건 선택').selectOption('1')
+  await command('logs')
+  await expect(log.getByText(/W09.*확장자 변경/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+})
+
+test('Academy opens the matching console review and lets learners correct a decision', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 820 })
+  await page.goto('./#/academy/c07')
+  await page.getByRole('link', { name: '이 단원 콘솔 실습 열기' }).click()
+  await expect(page.getByRole('heading', { name: 'GCM 태그 불일치' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('사건 선택')).toHaveValue('C07')
+  const input = page.getByRole('textbox', { name: '명령 입력' })
+  const log = page.getByRole('log', { name: '대응 기록' })
+  async function enter(value: string) {
+    await input.fill(value)
+    await input.press('Enter')
+  }
+  for (const value of ['logs', 'inspect E1', 'inspect E2', 'preserve', 'actions', 'apply A', 'verify']) await enter(value)
+  await expect(log.getByText(/검증 실패/)).toBeVisible()
+  for (const value of ['apply B', 'verify', 'report']) await enter(value)
+  await expect(log.getByText(/대응 완료.*변경본은 폐기/)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
+})
